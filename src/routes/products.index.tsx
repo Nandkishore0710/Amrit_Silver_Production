@@ -156,7 +156,7 @@ function ProductCard({ p, i }: { p: Product; i: number }) {
           src={p.img}
           alt={`${p.name} — silver phone cover for ${p.device}`}
           loading="lazy"
-          className="w-full h-full object-cover mix-blend-multiply"
+          className="w-full h-full object-contain mix-blend-multiply"
           whileHover={{ scale: 1.1 }}
           transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
         />

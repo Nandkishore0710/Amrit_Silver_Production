@@ -1,4 +1,4 @@
-﻿// ─── 4-angle imports ─────────────────────────────────────────────────────────
+// ─── 4-angle imports ─────────────────────────────────────────────────────────
 import deity1 from "@/assets/products/deity_1.jpg";
 import deity2 from "@/assets/products/deity_2.jpg";
 import deity3 from "@/assets/products/deity_3.jpg";
@@ -54,7 +54,54 @@ import as_monogram2 from "@/assets/products/as_monogram_2.jpg";
 import as_monogram3 from "@/assets/products/as_monogram_3.jpg";
 import as_monogram4 from "@/assets/products/as_monogram_4.jpg";
 
-export type Category = "Deities" | "Spirit Animals" | "Monograms" | "Patterns";
+import prod12_1 from "@/assets/products/prod12_1.jpg";
+import prod12_2 from "@/assets/products/prod12_2.jpg";
+import prod12_3 from "@/assets/products/prod12_3.jpg";
+import prod12_4 from "@/assets/products/prod12_4.jpg";
+import prod13_1 from "@/assets/products/prod13_1.jpg";
+import prod13_2 from "@/assets/products/prod13_2.jpg";
+import prod13_3 from "@/assets/products/prod13_3.jpg";
+import prod13_4 from "@/assets/products/prod13_4.jpg";
+import prod14_1 from "@/assets/products/prod14_1.jpg";
+import prod14_2 from "@/assets/products/prod14_2.jpg";
+import prod14_3 from "@/assets/products/prod14_3.jpg";
+import prod14_4 from "@/assets/products/prod14_4.jpg";
+import prod15_1 from "@/assets/products/prod15_1.jpg";
+import prod15_2 from "@/assets/products/prod15_2.jpg";
+import prod15_3 from "@/assets/products/prod15_3.jpg";
+import prod15_4 from "@/assets/products/prod15_4.jpg";
+import prod16_1 from "@/assets/products/prod16_1.jpg";
+import prod16_2 from "@/assets/products/prod16_2.jpg";
+import prod16_3 from "@/assets/products/prod16_3.jpg";
+import prod16_4 from "@/assets/products/prod16_4.jpg";
+import prod17_1 from "@/assets/products/prod17_1.jpg";
+import prod17_2 from "@/assets/products/prod17_2.jpg";
+import prod17_3 from "@/assets/products/prod17_3.jpg";
+import prod17_4 from "@/assets/products/prod17_4.jpg";
+import prod18_1 from "@/assets/products/prod18_1.jpg";
+import prod18_2 from "@/assets/products/prod18_2.jpg";
+import prod18_3 from "@/assets/products/prod18_3.jpg";
+import prod18_4 from "@/assets/products/prod18_4.jpg";
+import prod19_1 from "@/assets/products/prod19_1.jpg";
+import prod19_2 from "@/assets/products/prod19_2.jpg";
+import prod19_3 from "@/assets/products/prod19_3.jpg";
+import prod19_4 from "@/assets/products/prod19_4.jpg";
+import prod20_1 from "@/assets/products/prod20_1.jpg";
+import prod21_1 from "@/assets/products/prod21_1.jpg";
+import prod21_2 from "@/assets/products/prod21_2.jpg";
+import prod21_3 from "@/assets/products/prod21_3.jpg";
+import prod21_4 from "@/assets/products/prod21_4.jpg";
+import prod22_1 from "@/assets/products/prod22_1.jpg";
+import prod22_2 from "@/assets/products/prod22_2.jpg";
+import prod22_3 from "@/assets/products/prod22_3.jpg";
+import prod22_4 from "@/assets/products/prod22_4.jpg";
+import prod23_1 from "@/assets/products/prod23_1.jpg";
+import prod23_2 from "@/assets/products/prod23_2.jpg";
+import prod23_3 from "@/assets/products/prod23_3.jpg";
+import prod23_4 from "@/assets/products/prod23_4.jpg";
+
+
+export type Category = "Deities" | "Spirit Animals" | "Monograms" | "Patterns" | "Embroidery";
 
 export type Product = {
   id: string;
@@ -63,7 +110,129 @@ export type Product = {
   category: Category;
   price: string;
   img: string;
-  images: string[];
+  images: string[  {
+    id: "AS-12",
+    name: "17 pro max",
+    device: "iPhone 17 Pro Max",
+    category: "Embroidery",
+    price: "₹5,999",
+    img: prod12_1,
+    images: [prod12_1, prod12_2, prod12_3, prod12_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-13",
+    name: "Ip 17",
+    device: "iPhone 17",
+    category: "Embroidery",
+    price: "₹5,999",
+    img: prod13_1,
+    images: [prod13_1, prod13_2, prod13_3, prod13_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-14",
+    name: "Jai Ho Prabhu",
+    device: "iPhone 16 Pro Max",
+    category: "Deities",
+    price: "₹5,999",
+    img: prod14_1,
+    images: [prod14_1, prod14_2, prod14_3, prod14_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-15",
+    name: "A",
+    device: "iPhone 16 Pro Max",
+    category: "Monograms",
+    price: "₹5,999",
+    img: prod15_1,
+    images: [prod15_1, prod15_2, prod15_3, prod15_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-16",
+    name: "P",
+    device: "iPhone 16 Pro Max",
+    category: "Monograms",
+    price: "₹5,999",
+    img: prod16_1,
+    images: [prod16_1, prod16_2, prod16_3, prod16_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-17",
+    name: "R",
+    device: "iPhone 16 Pro Max",
+    category: "Monograms",
+    price: "₹5,999",
+    img: prod17_1,
+    images: [prod17_1, prod17_2, prod17_3, prod17_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-18",
+    name: "महादेव",
+    device: "iPhone 16 Pro Max",
+    category: "Monograms",
+    price: "₹5,999",
+    img: prod18_1,
+    images: [prod18_1, prod18_2, prod18_3, prod18_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-19",
+    name: "सांवरिया सेठ",
+    device: "iPhone 16 Pro Max",
+    category: "Monograms",
+    price: "₹5,999",
+    img: prod19_1,
+    images: [prod19_1, prod19_2, prod19_3, prod19_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-20",
+    name: "17 pro max lion",
+    device: "iPhone 17 Pro Max",
+    category: "Spirit Animals",
+    price: "₹5,999",
+    img: prod20_1,
+    images: [prod20_1],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-21",
+    name: "Elephant",
+    device: "iPhone 16 Pro Max",
+    category: "Spirit Animals",
+    price: "₹5,999",
+    img: prod21_1,
+    images: [prod21_1, prod21_2, prod21_3, prod21_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-22",
+    name: "Lion",
+    device: "iPhone 17",
+    category: "Spirit Animals",
+    price: "₹5,999",
+    img: prod22_1,
+    images: [prod22_1, prod22_2, prod22_3, prod22_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-23",
+    name: "S26 elephant",
+    device: "Galaxy S26",
+    category: "Spirit Animals",
+    price: "₹5,999",
+    img: prod23_1,
+    images: [prod23_1, prod23_2, prod23_3, prod23_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+
+
+];
   blurb: string;
 };
 
@@ -178,4 +347,127 @@ export const products: Product[] = [
     images: [as_monogram1, as_monogram2, as_monogram3, as_monogram4],
     blurb: "The Amrit Silver signature monogram — AS in flowing script, hand-cut.",
   },
+  {
+    id: "AS-12",
+    name: "17 pro max",
+    device: "iPhone 17 Pro Max",
+    category: "Embroidery",
+    price: "₹5,999",
+    img: prod12_1,
+    images: [prod12_1, prod12_2, prod12_3, prod12_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-13",
+    name: "Ip 17",
+    device: "iPhone 17",
+    category: "Embroidery",
+    price: "₹5,999",
+    img: prod13_1,
+    images: [prod13_1, prod13_2, prod13_3, prod13_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-14",
+    name: "Jai Ho Prabhu",
+    device: "iPhone 16 Pro Max",
+    category: "Deities",
+    price: "₹5,999",
+    img: prod14_1,
+    images: [prod14_1, prod14_2, prod14_3, prod14_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-15",
+    name: "A",
+    device: "iPhone 16 Pro Max",
+    category: "Monograms",
+    price: "₹5,999",
+    img: prod15_1,
+    images: [prod15_1, prod15_2, prod15_3, prod15_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-16",
+    name: "P",
+    device: "iPhone 16 Pro Max",
+    category: "Monograms",
+    price: "₹5,999",
+    img: prod16_1,
+    images: [prod16_1, prod16_2, prod16_3, prod16_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-17",
+    name: "R",
+    device: "iPhone 16 Pro Max",
+    category: "Monograms",
+    price: "₹5,999",
+    img: prod17_1,
+    images: [prod17_1, prod17_2, prod17_3, prod17_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-18",
+    name: "महादेव",
+    device: "iPhone 16 Pro Max",
+    category: "Monograms",
+    price: "₹5,999",
+    img: prod18_1,
+    images: [prod18_1, prod18_2, prod18_3, prod18_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-19",
+    name: "सांवरिया सेठ",
+    device: "iPhone 16 Pro Max",
+    category: "Monograms",
+    price: "₹5,999",
+    img: prod19_1,
+    images: [prod19_1, prod19_2, prod19_3, prod19_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-20",
+    name: "17 pro max lion",
+    device: "iPhone 17 Pro Max",
+    category: "Spirit Animals",
+    price: "₹5,999",
+    img: prod20_1,
+    images: [prod20_1],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-21",
+    name: "Elephant",
+    device: "iPhone 16 Pro Max",
+    category: "Spirit Animals",
+    price: "₹5,999",
+    img: prod21_1,
+    images: [prod21_1, prod21_2, prod21_3, prod21_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-22",
+    name: "Lion",
+    device: "iPhone 17",
+    category: "Spirit Animals",
+    price: "₹5,999",
+    img: prod22_1,
+    images: [prod22_1, prod22_2, prod22_3, prod22_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+  {
+    id: "AS-23",
+    name: "S26 elephant",
+    device: "Galaxy S26",
+    category: "Spirit Animals",
+    price: "₹5,999",
+    img: prod23_1,
+    images: [prod23_1, prod23_2, prod23_3, prod23_4],
+    blurb: "A handcrafted 925 silver cover tailored for your device.",
+  },
+
+
 ];
+
