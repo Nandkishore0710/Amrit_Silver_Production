@@ -1,0 +1,158 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --font-display: "Cormorant Garamond", serif;
+  --font-script: "Marck Script", cursive;
+  --font-sans: "Jost", sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-cream: var(--cream);
+  --color-ivory: var(--ivory);
+  --color-espresso: var(--espresso);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-silver: var(--silver);
+  --color-wine: var(--wine);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+}
+
+:root {
+  --radius: 0.25rem;
+
+  /* Core palette — derived from logo background #6B1A3A */
+  --ivory: oklch(0.975 0.006 80);
+  --ivory-soft: oklch(0.93 0.01 78);
+  --gold: oklch(0.74 0.10 78);
+  --gold-soft: oklch(0.86 0.06 82);
+  --silver: oklch(0.72 0.008 90);
+
+  /* Wine scale — logo background is #6B1A3A */
+  --wine:       oklch(0.37 0.13 5);   /* exact logo bg */
+  --wine-dark:  oklch(0.30 0.11 5);   /* deeper for depth */
+  --wine-light: oklch(0.44 0.12 5);   /* lighter tint for cards */
+  --wine-muted: oklch(0.50 0.09 8);   /* for muted surfaces */
+
+  /* Semantic tokens */
+  --background: var(--wine);
+  --foreground: var(--ivory);
+  --card: var(--wine-light);
+  --card-foreground: var(--ivory);
+  --popover: var(--wine-light);
+  --popover-foreground: var(--ivory);
+  --primary: var(--ivory);
+  --primary-foreground: var(--wine);
+  --secondary: var(--wine-light);
+  --secondary-foreground: var(--ivory);
+  --muted: var(--wine-light);
+  --muted-foreground: var(--ivory-soft);
+  --accent: var(--gold);
+  --accent-foreground: var(--wine);
+  --destructive: oklch(0.55 0.2 25);
+  --border: oklch(0.975 0.006 80 / 0.18);
+  --input: oklch(0.975 0.006 80 / 0.22);
+  --ring: var(--gold);
+
+  /* Helpers */
+  --espresso: var(--wine-dark);
+  --cream: var(--wine);
+
+  --shadow-elegant: 0 30px 80px -30px oklch(0.15 0.08 5 / 0.6);
+  --shadow-frame:   0 20px 60px -20px oklch(0.15 0.08 5 / 0.4);
+  --gradient-gold:  linear-gradient(135deg, oklch(0.82 0.09 82), oklch(0.66 0.13 70));
+  --gradient-cream: radial-gradient(ellipse at 50% 0%, oklch(0.44 0.12 5), oklch(0.37 0.13 5) 65%);
+}
+
+.dark {
+  --background: var(--wine);
+  --foreground: var(--ivory);
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--gradient-cream);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-weight: 300;
+    letter-spacing: 0.01em;
+  }
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
+}
+
+@utility script {
+  font-family: var(--font-script);
+  font-weight: 400;
+}
+
+@utility text-gold-gradient {
+  background: var(--gradient-gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility border-gold {
+  border-color: var(--gold);
+}
+
+@utility grain {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.06;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+}
+
+@utility marquee-track {
+  animation: marquee 40s linear infinite;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes shimmer {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+@utility shimmer {
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
