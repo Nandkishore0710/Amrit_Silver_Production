@@ -166,8 +166,9 @@ function CartPage() {
 
               <button
                 onClick={() => {
-                  const lines = items.map((it, idx) =>
-                    `${idx + 1}. *${it.name}* (${it.productId})\n   📱 Device: ${it.device}\n   💰 Price: ${it.price} × ${it.qty}`
+                  const lines = items.map(
+                    (it, idx) =>
+                      `${idx + 1}. *${it.name}* (${it.productId})\n   📱 Device: ${it.device}\n   💰 Price: ${it.price} × ${it.qty}`,
                   );
 
                   const grandTotal = `₹${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(total)}`;

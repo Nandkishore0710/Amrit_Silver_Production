@@ -224,7 +224,7 @@ export const products: Product[] = [
     images: [as_monogram1, as_monogram2, as_monogram3, as_monogram4],
     blurb: "The Amrit Silver signature monogram — AS in flowing script, hand-cut.",
   },
-{
+  {
     id: "AS-12",
     name: "17 pro max",
     device: "iPhone 17 Pro Max",
