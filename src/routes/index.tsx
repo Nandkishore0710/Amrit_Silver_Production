@@ -321,29 +321,32 @@ function Ethos() {
 
 function Testimonials() {
   const items = [
-    { q: "The rudraksh pendant Amrit made for my father is now the piece we pass down. Nothing else in our home carries this weight.", n: "Ananya R., Jaipur" },
-    { q: "I've bought silver in Milan, Bangkok, Mumbai. Nothing has the soul of what leaves this atelier.", n: "Kabir M., London" },
-    { q: "They restored my grandmother's antique bowl and it looks alive again. Craft as memory-keeping.", n: "Priya S., Delhi" },
+    { q: "The silver cover Amrit made for my phone is incredible. It feels so premium and the details are unmatched.", n: "Ananya R., Jaipur" },
+    { q: "I've bought silver covers everywhere, but this 925 silver case has a soul of its own. Truly artisanal work.", n: "Kabir M., Udaipur" },
+    { q: "They crafted a custom silver cover for my device and it looks absolutely stunning. Pure luxury.", n: "Priya S., Ajmer" },
+    { q: "The craftsmanship on this silver phone cover is impeccable. It turns my phone into a piece of jewelry.", n: "Rahul T., Jaipur" },
+    { q: "Received my 925 silver cover yesterday. The weight and the finish are beyond my expectations!", n: "Sneha K., Udaipur" },
+    { q: "A beautifully hand-chased silver cover that perfectly fits my phone. Best purchase ever.", n: "Vikram S., Ajmer" },
+    { q: "Nothing else in the market compares to this. A solid 925 silver cover that is just perfect.", n: "Meera D., Jaipur" },
+    { q: "Absolutely mesmerized by the intricate design of my new silver phone cover.", n: "Arjun P., Udaipur" },
   ];
+  const line = [...items, ...items];
+  
   return (
-    <section className="py-28 md:py-40 border-y border-border/60" style={{ backgroundColor: "var(--wine-dark)" }}>
-      <div className="max-w-[1400px] mx-auto px-6 md:px-10">
-        <p className="text-xs uppercase tracking-[0.4em] text-muted-foreground mb-16">— Kept & carried</p>
-        <div className="grid md:grid-cols-3 gap-10 md:gap-16">
-          {items.map((t, i) => (
-            <motion.blockquote
-              key={i}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 1, delay: i * 0.15 }}
-              className="space-y-6"
-            >
-              <p className="font-display text-2xl md:text-3xl leading-snug">"{t.q}"</p>
-              <footer className="text-xs uppercase tracking-[0.28em] text-muted-foreground">— {t.n}</footer>
-            </motion.blockquote>
-          ))}
-        </div>
+    <section className="py-28 md:py-40 border-y border-border/60 overflow-hidden" style={{ backgroundColor: "var(--wine-dark)" }}>
+      <div className="max-w-[1400px] mx-auto px-6 md:px-10 mb-16">
+        <p className="text-xs uppercase tracking-[0.4em] text-muted-foreground">— Kept & carried</p>
+      </div>
+      <div className="flex marquee-track gap-10 md:gap-16 w-max px-6">
+        {[...line, ...line].map((t, i) => (
+          <div
+            key={i}
+            className="w-[300px] md:w-[450px] shrink-0 space-y-6"
+          >
+            <p className="font-display text-2xl md:text-3xl leading-snug whitespace-normal">"{t.q}"</p>
+            <footer className="text-xs uppercase tracking-[0.28em] text-muted-foreground">— {t.n}</footer>
+          </div>
+        ))}
       </div>
     </section>
   );
