@@ -78,15 +78,35 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Amrit Silver — Heirloom Handcrafted Silver, Reimagined" },
-      { name: "description", content: "Amrit Silver crafts handmade silver jewellery, phone covers, idols, rudraksh & antiques — heirloom pieces shaped by generations of Indian silversmiths." },
+      {
+        name: "description",
+        content:
+          "Amrit Silver crafts handmade silver jewellery, phone covers, idols, rudraksh & antiques — heirloom pieces shaped by generations of Indian silversmiths.",
+      },
       { property: "og:title", content: "Amrit Silver — Heirloom Handcrafted Silver, Reimagined" },
-      { property: "og:description", content: "Amrit Silver crafts handmade silver jewellery, phone covers, idols, rudraksh & antiques — heirloom pieces shaped by generations of Indian silversmiths." },
+      {
+        property: "og:description",
+        content:
+          "Amrit Silver crafts handmade silver jewellery, phone covers, idols, rudraksh & antiques — heirloom pieces shaped by generations of Indian silversmiths.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Amrit Silver — Heirloom Handcrafted Silver, Reimagined" },
-      { name: "twitter:description", content: "Amrit Silver crafts handmade silver jewellery, phone covers, idols, rudraksh & antiques — heirloom pieces shaped by generations of Indian silversmiths." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/39924e47-a85e-484d-a967-5e99d66d136a/id-preview-5b5cb536--42d5937a-0484-494d-ad58-72de58982caf.lovable.app-1783517416187.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/39924e47-a85e-484d-a967-5e99d66d136a/id-preview-5b5cb536--42d5937a-0484-494d-ad58-72de58982caf.lovable.app-1783517416187.png" },
+      {
+        name: "twitter:description",
+        content:
+          "Amrit Silver crafts handmade silver jewellery, phone covers, idols, rudraksh & antiques — heirloom pieces shaped by generations of Indian silversmiths.",
+      },
+      {
+        property: "og:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/39924e47-a85e-484d-a967-5e99d66d136a/id-preview-5b5cb536--42d5937a-0484-494d-ad58-72de58982caf.lovable.app-1783517416187.png",
+      },
+      {
+        name: "twitter:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/39924e47-a85e-484d-a967-5e99d66d136a/id-preview-5b5cb536--42d5937a-0484-494d-ad58-72de58982caf.lovable.app-1783517416187.png",
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -100,7 +120,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&family=Jost:wght@300&display=swap",
         as: "style",
       },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Jost:wght@300;400;500&family=Marck+Script&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Jost:wght@300;400;500&family=Marck+Script&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -125,6 +148,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 import { Toaster } from "@/components/ui/sonner";
 import { CartProvider } from "@/lib/cart";
+import { Analytics } from "@vercel/analytics/react";
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
@@ -135,8 +159,8 @@ function RootComponent() {
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
         <Toaster />
+        <Analytics />
       </CartProvider>
     </QueryClientProvider>
   );
 }
-

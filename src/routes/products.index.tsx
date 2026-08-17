@@ -11,9 +11,17 @@ export const Route = createFileRoute("/products/")({
   head: () => ({
     meta: [
       { title: "Silver Phone Covers — Amrit Silver" },
-      { name: "description", content: "Handcrafted 925 silver phone covers by Amrit Silver — deity, spirit-animal, monogram and embroidery editions for iPhone & Galaxy." },
+      {
+        name: "description",
+        content:
+          "Handcrafted 925 silver phone covers by Amrit Silver — deity, spirit-animal, monogram and embroidery editions for iPhone & Galaxy.",
+      },
       { property: "og:title", content: "Silver Phone Covers — Amrit Silver" },
-      { property: "og:description", content: "Deity, spirit-animal, monogram and embroidery editions — handcrafted in 925 silver." },
+      {
+        property: "og:description",
+        content:
+          "Deity, spirit-animal, monogram and embroidery editions — handcrafted in 925 silver.",
+      },
     ],
   }),
   component: Products,
@@ -37,7 +45,9 @@ function Products() {
                 key={f}
                 onClick={() => setActive(f)}
                 className={`shrink-0 text-[11px] md:text-xs uppercase tracking-[0.28em] pb-1 border-b transition-colors ${
-                  active === f ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+                  active === f
+                    ? "border-foreground text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {f}
@@ -75,18 +85,36 @@ function ProductsNav() {
     >
       <div className="max-w-[1400px] mx-auto px-6 md:px-10 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center py-1">
-          <img src={logoImg} alt="Amrit Silver Logo" className="h-12 w-auto object-contain mix-blend-screen select-none" />
+          <img
+            src={logoImg}
+            alt="Amrit Silver Logo"
+            className="h-12 w-auto object-contain mix-blend-screen select-none"
+          />
         </Link>
         <nav className="hidden md:flex gap-10 text-xs uppercase tracking-[0.22em]">
-          <Link to="/" className="hover:text-accent transition-colors">Home</Link>
-          <Link to="/products" className="hover:text-accent transition-colors" activeProps={{ className: "text-accent" }}>Covers</Link>
-          <Link to="/" hash="craft" className="hover:text-accent transition-colors">Craft</Link>
-          <Link to="/" hash="contact" className="hover:text-accent transition-colors">Contact</Link>
+          <Link to="/" className="hover:text-accent transition-colors">
+            Home
+          </Link>
+          <Link
+            to="/products"
+            className="hover:text-accent transition-colors"
+            activeProps={{ className: "text-accent" }}
+          >
+            Covers
+          </Link>
+          <Link to="/" hash="craft" className="hover:text-accent transition-colors">
+            Craft
+          </Link>
+          <Link to="/" hash="contact" className="hover:text-accent transition-colors">
+            Contact
+          </Link>
         </nav>
-        <Link to="/cart" className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] border-b border-foreground pb-0.5 hover:border-accent hover:text-accent transition-colors">
+        <Link
+          to="/cart"
+          className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] border-b border-foreground pb-0.5 hover:border-accent hover:text-accent transition-colors"
+        >
           <ShoppingBag className="w-3.5 h-3.5" /> Cart
         </Link>
-
       </div>
     </motion.header>
   );
@@ -99,10 +127,15 @@ function ProductsHero() {
   return (
     <section ref={ref} className="pt-32 md:pt-40 pb-16 md:pb-24 grain relative overflow-hidden">
       <motion.div style={{ y }} className="max-w-[1400px] mx-auto px-6 md:px-10">
-        <Link to="/" className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-muted-foreground hover:text-foreground transition-colors mb-8">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-muted-foreground hover:text-foreground transition-colors mb-8"
+        >
           <ArrowLeft className="w-3.5 h-3.5" /> Back
         </Link>
-        <p className="text-xs uppercase tracking-[0.4em] text-muted-foreground mb-6">— Silver Phone Covers</p>
+        <p className="text-xs uppercase tracking-[0.4em] text-muted-foreground mb-6">
+          — Silver Phone Covers
+        </p>
         <h1 className="font-display text-[13vw] md:text-[8vw] leading-[0.9] tracking-tight pb-4">
           {"Jewellery,".split("").map((c, i) => (
             <motion.span
@@ -126,7 +159,8 @@ function ProductsHero() {
           </motion.span>
         </h1>
         <p className="max-w-xl mt-10 text-foreground/70 leading-relaxed">
-          Every cover is drawn, chased and finished by hand in 925 silver — deities, spirit animals, monograms and embroidery. Tell us your device, we build the piece around it.
+          Every cover is drawn, chased and finished by hand in 925 silver — deities, spirit animals,
+          monograms and embroidery. Tell us your device, we build the piece around it.
         </p>
       </motion.div>
     </section>
@@ -142,47 +176,47 @@ function ProductCard({ p, i }: { p: Product; i: number }) {
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.9, delay: (i % 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
     >
-      <Link 
-        to="/products/$productId" 
+      <Link
+        to="/products/$productId"
         params={{ productId: p.id }}
         className="group block perspective-[1000px]"
       >
-      <motion.div 
-        whileHover={{ scale: 1.05, rotateY: 3, rotateX: 3 }}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-white shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-white/60 backdrop-blur-md mb-5 after:content-[''] after:absolute after:inset-0 after:bg-gradient-to-tr after:from-white/0 after:to-white/40 after:opacity-0 group-hover:after:opacity-100 after:transition-opacity after:duration-700"
-      >
-        <motion.img
-          src={p.img}
-          alt={`${p.name} — silver phone cover for ${p.device}`}
-          loading="lazy"
-          className="w-full h-full object-contain mix-blend-multiply"
-          whileHover={{ scale: 1.1 }}
-          transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-        />
-        <div className="absolute top-3 left-3 text-[10px] tracking-[0.28em] uppercase bg-background/80 backdrop-blur-sm px-2.5 py-1">
-          {p.id}
+        <motion.div
+          whileHover={{ scale: 1.05, rotateY: 3, rotateX: 3 }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-white shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-white/60 backdrop-blur-md mb-5 after:content-[''] after:absolute after:inset-0 after:bg-gradient-to-tr after:from-white/0 after:to-white/40 after:opacity-0 group-hover:after:opacity-100 after:transition-opacity after:duration-700"
+        >
+          <motion.img
+            src={p.img}
+            alt={`${p.name} — silver phone cover for ${p.device}`}
+            loading="lazy"
+            className="w-full h-full object-contain mix-blend-multiply"
+            whileHover={{ scale: 1.1 }}
+            transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+          />
+          <div className="absolute top-3 left-3 text-[10px] tracking-[0.28em] uppercase bg-background/80 backdrop-blur-sm px-2.5 py-1">
+            {p.id}
+          </div>
+          <div className="absolute top-3 right-3 text-[10px] tracking-[0.24em] uppercase bg-background/80 backdrop-blur-sm px-2.5 py-1">
+            {p.device}
+          </div>
+          <div className="absolute inset-x-0 bottom-0 p-4 flex justify-end opacity-0 group-hover:opacity-100 transition-opacity">
+            <span className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.28em] bg-foreground text-background px-3 py-2">
+              Enquire <ArrowUpRight className="w-3 h-3" />
+            </span>
+          </div>
+        </motion.div>
+        <div className="flex items-baseline justify-between gap-4 mb-2">
+          <h3 className="font-display text-2xl md:text-3xl leading-tight group-hover:text-gold-gradient transition-all">
+            {p.name}
+          </h3>
+          <span className="font-display text-lg shrink-0">{p.price}</span>
         </div>
-        <div className="absolute top-3 right-3 text-[10px] tracking-[0.24em] uppercase bg-background/80 backdrop-blur-sm px-2.5 py-1">
-          {p.device}
+        <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.28em] text-muted-foreground">
+          <span>{p.category}</span>
+          <span>925 Silver</span>
         </div>
-        <div className="absolute inset-x-0 bottom-0 p-4 flex justify-end opacity-0 group-hover:opacity-100 transition-opacity">
-          <span className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.28em] bg-foreground text-background px-3 py-2">
-            Enquire <ArrowUpRight className="w-3 h-3" />
-          </span>
-        </div>
-      </motion.div>
-      <div className="flex items-baseline justify-between gap-4 mb-2">
-        <h3 className="font-display text-2xl md:text-3xl leading-tight group-hover:text-gold-gradient transition-all">
-          {p.name}
-        </h3>
-        <span className="font-display text-lg shrink-0">{p.price}</span>
-      </div>
-      <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.28em] text-muted-foreground">
-        <span>{p.category}</span>
-        <span>925 Silver</span>
-      </div>
-      <p className="text-sm text-foreground/70 mt-3 leading-relaxed">{p.blurb}</p>
+        <p className="text-sm text-foreground/70 mt-3 leading-relaxed">{p.blurb}</p>
       </Link>
     </motion.div>
   );
@@ -196,25 +230,30 @@ function CommissionCTA() {
     >
       <div
         className="absolute inset-0 opacity-25"
-        style={{ backgroundImage: `url(${craftImg})`, backgroundSize: "cover", backgroundPosition: "center" }}
+        style={{
+          backgroundImage: `url(${craftImg})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
       />
-      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, var(--wine-dark) / 0.5, var(--wine-dark) / 0.9)" }} />
+      <div
+        className="absolute inset-0"
+        style={{
+          background: "linear-gradient(180deg, var(--wine-dark) / 0.5, var(--wine-dark) / 0.9)",
+        }}
+      />
       <div className="max-w-[1400px] mx-auto px-6 md:px-10 relative">
         <p className="text-xs uppercase tracking-[0.4em] opacity-70 mb-6">— Bespoke</p>
         <h2 className="font-display text-5xl md:text-7xl leading-[0.95] mb-8 max-w-3xl">
           Want your deity, your name, your animal?{" "}
-          <span className="script text-gold-gradient">
-            Let us make it.
-          </span>
+          <span className="script text-gold-gradient">Let us make it.</span>
         </h2>
         <Link
           to="/"
           hash="contact"
           className="inline-flex items-center gap-3 text-sm uppercase tracking-[0.28em] group"
         >
-          <span className="border-b border-foreground pb-0.5">
-            Start a commission
-          </span>
+          <span className="border-b border-foreground pb-0.5">Start a commission</span>
           <ArrowUpRight className="w-4 h-4 group-hover:rotate-45 transition-transform" />
         </Link>
       </div>
