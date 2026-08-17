@@ -101,7 +101,7 @@ function ProductDetails() {
                     key={activeImg}
                     src={images[activeImg]}
                     alt={`${product.name} — ${angleLabels[activeImg] ?? `Angle ${activeImg + 1}`}`}
-                    className="w-full h-full object-cover mix-blend-multiply"
+                    className="w-full h-full object-contain mix-blend-multiply"
                     initial={{ opacity: 0, scale: 1.04 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.97 }}
@@ -154,7 +154,7 @@ function ProductDetails() {
                       src={img}
                       alt={angleLabels[i] ?? `Angle ${i + 1}`}
                       loading="lazy"
-                      className="w-full h-full object-cover mix-blend-multiply"
+                      className="w-full h-full object-contain mix-blend-multiply"
                     />
                     <div className="absolute bottom-0 inset-x-0 text-[8px] uppercase tracking-[0.2em] text-center bg-background/70 backdrop-blur-sm py-0.5 text-foreground/80">
                       {angleLabels[i] ?? `${i + 1}`}
