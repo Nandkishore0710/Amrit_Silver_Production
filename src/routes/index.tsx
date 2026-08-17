@@ -4,7 +4,15 @@ import { useRef } from "react";
 import { ArrowUpRight, Mail, Phone } from "lucide-react";
 
 const Instagram = (p: React.SVGProps<SVGSVGElement>) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" {...p}>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.6"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    {...p}
+  >
     <rect x="3" y="3" width="18" height="18" rx="5" />
     <circle cx="12" cy="12" r="4" />
     <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" />
@@ -31,10 +39,30 @@ export const Route = createFileRoute("/")({
 });
 
 const collections = [
-  { name: "Deities", tag: "01", img: mahadevImg, blurb: "Mahadev, Trishul & sacred deity motifs — devotion, carried in silver." },
-  { name: "Spirit Animals", tag: "02", img: eagleImg, blurb: "The eagle. The lion. Totems shaped in 925 sterling silver." },
-  { name: "Monograms", tag: "03", img: d_monogramImg, blurb: "Your initials, your name — personalised and hand-engraved for eternity." },
-  { name: "Patterns", tag: "04", img: floralImg, blurb: "Floral, geometric, paisley — India's finest motifs in sterling silver." },
+  {
+    name: "Deities",
+    tag: "01",
+    img: mahadevImg,
+    blurb: "Mahadev, Trishul & sacred deity motifs — devotion, carried in silver.",
+  },
+  {
+    name: "Spirit Animals",
+    tag: "02",
+    img: eagleImg,
+    blurb: "The eagle. The lion. Totems shaped in 925 sterling silver.",
+  },
+  {
+    name: "Monograms",
+    tag: "03",
+    img: d_monogramImg,
+    blurb: "Your initials, your name — personalised and hand-engraved for eternity.",
+  },
+  {
+    name: "Patterns",
+    tag: "04",
+    img: floralImg,
+    blurb: "Floral, geometric, paisley — India's finest motifs in sterling silver.",
+  },
 ];
 
 function Index() {
@@ -62,18 +90,30 @@ function Nav() {
     >
       <div className="max-w-[1400px] mx-auto px-6 md:px-10 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center py-1">
-          <img src={logoImg} alt="Amrit Silver Logo" className="h-12 w-auto object-contain mix-blend-screen select-none" />
+          <img
+            src={logoImg}
+            alt="Amrit Silver Logo"
+            className="h-12 w-auto object-contain mix-blend-screen select-none"
+          />
         </Link>
         <nav className="hidden md:flex gap-10 text-xs uppercase tracking-[0.22em]">
-          <Link to="/products" className="hover:text-accent transition-colors">Collection</Link>
-          <Link to="/products" className="hover:text-accent transition-colors">Products</Link>
-          <a href="#craft" className="hover:text-accent transition-colors">Craft</a>
-          <a href="#contact" className="hover:text-accent transition-colors">Contact</a>
+          <Link to="/products" className="hover:text-accent transition-colors">
+            Collection
+          </Link>
+          <Link to="/products" className="hover:text-accent transition-colors">
+            Products
+          </Link>
+          <a href="#craft" className="hover:text-accent transition-colors">
+            Craft
+          </a>
+          <a href="#contact" className="hover:text-accent transition-colors">
+            Contact
+          </a>
         </nav>
-        <a 
-          href="https://wa.me/message/C2OJJDR7K7CNB1" 
-          target="_blank" 
-          rel="noopener noreferrer" 
+        <a
+          href="https://wa.me/message/C2OJJDR7K7CNB1"
+          target="_blank"
+          rel="noopener noreferrer"
           className="text-xs uppercase tracking-[0.22em] border-b border-foreground pb-0.5 hover:border-accent hover:text-accent transition-colors inline-flex items-center gap-1.5"
         >
           <WhatsAppIcon className="w-3.5 h-3.5 fill-current" />
@@ -94,11 +134,23 @@ function Hero() {
   return (
     <section ref={ref} className="relative min-h-[100svh] pt-16 grain overflow-hidden">
       <motion.div style={{ scale }} className="absolute inset-0 -z-10">
-        <img src={heroImg} alt="" loading="eager" fetchPriority="high" decoding="async" className="w-full h-full object-cover object-center opacity-90" width={1600} height={1920} />
+        <img
+          src={heroImg}
+          alt=""
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+          className="w-full h-full object-cover object-center opacity-90"
+          width={1600}
+          height={1920}
+        />
         <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/30 to-background" />
       </motion.div>
 
-      <motion.div style={{ y, opacity }} className="max-w-[1400px] mx-auto px-6 md:px-10 pt-24 md:pt-32 pb-32 md:pb-40">
+      <motion.div
+        style={{ y, opacity }}
+        className="max-w-[1400px] mx-auto px-6 md:px-10 pt-24 md:pt-32 pb-32 md:pb-40"
+      >
         <div className="grid md:grid-cols-12 gap-8 md:items-end md:min-h-[70svh]">
           <div className="md:col-span-8">
             <motion.p
@@ -137,10 +189,16 @@ function Hero() {
             className="md:col-span-4 md:pb-12 space-y-6"
           >
             <p className="text-base md:text-lg max-w-sm text-foreground/80 leading-relaxed">
-              Amrit Silver is a family atelier crafting silver jewellery, idols and antiques the old way — by hand, by fire, by memory.
+              Amrit Silver is a family atelier crafting silver jewellery, idols and antiques the old
+              way — by hand, by fire, by memory.
             </p>
-            <Link to="/products" className="inline-flex items-center gap-3 group text-sm uppercase tracking-[0.28em]">
-              <span className="border-b border-foreground group-hover:border-accent transition-colors pb-0.5">See all designs</span>
+            <Link
+              to="/products"
+              className="inline-flex items-center gap-3 group text-sm uppercase tracking-[0.28em]"
+            >
+              <span className="border-b border-foreground group-hover:border-accent transition-colors pb-0.5">
+                See all designs
+              </span>
               <ArrowUpRight className="w-4 h-4 group-hover:rotate-45 transition-transform" />
             </Link>
           </motion.div>
@@ -159,14 +217,32 @@ function Hero() {
 }
 
 function Marquee() {
-  const words = ["Handcrafted", "•", "925 Silver", "•", "Heirloom", "•", "Made in India", "•", "Since Generations", "•"];
+  const words = [
+    "Handcrafted",
+    "•",
+    "925 Silver",
+    "•",
+    "Heirloom",
+    "•",
+    "Made in India",
+    "•",
+    "Since Generations",
+    "•",
+  ];
   const line = [...words, ...words, ...words, ...words];
   return (
-    <section className="relative z-10 py-10 border-y border-border/60 overflow-hidden" style={{ backgroundColor: "var(--wine-dark)" }}>
+    <section
+      className="relative z-10 py-10 border-y border-border/60 overflow-hidden"
+      style={{ backgroundColor: "var(--wine-dark)" }}
+    >
       <div className="flex marquee-track whitespace-nowrap gap-10">
-
         {[...line, ...line].map((w, i) => (
-          <span key={i} className={`font-display text-4xl md:text-6xl ${w === "•" ? "text-gold" : ""}`}>{w}</span>
+          <span
+            key={i}
+            className={`font-display text-4xl md:text-6xl ${w === "•" ? "text-gold" : ""}`}
+          >
+            {w}
+          </span>
         ))}
       </div>
     </section>
@@ -179,13 +255,16 @@ function Collections() {
       <div className="max-w-[1400px] mx-auto px-6 md:px-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16 md:mb-24">
           <div>
-            <p className="text-xs uppercase tracking-[0.4em] text-muted-foreground mb-4">— The Collection</p>
+            <p className="text-xs uppercase tracking-[0.4em] text-muted-foreground mb-4">
+              — The Collection
+            </p>
             <h2 className="font-display text-5xl md:text-7xl leading-none">
               See our <span className="script text-gold-gradient">best sellers.</span>
             </h2>
           </div>
           <p className="max-w-sm text-foreground/70 leading-relaxed">
-            Every piece begins as raw sterling silver and ends in the hands of someone who will keep it for a lifetime.
+            Every piece begins as raw sterling silver and ends in the hands of someone who will keep
+            it for a lifetime.
           </p>
         </div>
 
@@ -214,11 +293,10 @@ function CollectionRow({ c, i }: { c: (typeof collections)[number]; i: number })
       transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
       className="border-t border-border/60 first:border-t-0"
     >
-      <Link
-        to="/products"
-        className="group grid md:grid-cols-12 gap-6 items-center py-8 md:py-10"
-      >
-        <div className={`md:col-span-1 text-xs tracking-[0.3em] text-muted-foreground ${flip ? "md:order-3 md:text-right" : ""}`}>
+      <Link to="/products" className="group grid md:grid-cols-12 gap-6 items-center py-8 md:py-10">
+        <div
+          className={`md:col-span-1 text-xs tracking-[0.3em] text-muted-foreground ${flip ? "md:order-3 md:text-right" : ""}`}
+        >
           {c.tag}
         </div>
         <div className={`md:col-span-4 ${flip ? "md:order-1" : "md:order-2"} perspective-[1000px]`}>
@@ -246,7 +324,8 @@ function CollectionRow({ c, i }: { c: (typeof collections)[number]; i: number })
           </h3>
           <p className="text-foreground/70 max-w-md mb-6">{c.blurb}</p>
           <span className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.28em]">
-            View pieces <ArrowUpRight className="w-4 h-4 group-hover:rotate-45 transition-transform" />
+            View pieces{" "}
+            <ArrowUpRight className="w-4 h-4 group-hover:rotate-45 transition-transform" />
           </span>
         </div>
       </Link>
@@ -259,21 +338,35 @@ function Craft() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [-80, 80]);
   return (
-    <section id="craft" ref={ref} className="py-28 md:py-40 relative overflow-hidden" style={{ backgroundColor: "var(--wine-dark)", color: "var(--ivory)" }}>
+    <section
+      id="craft"
+      ref={ref}
+      className="py-28 md:py-40 relative overflow-hidden"
+      style={{ backgroundColor: "var(--wine-dark)", color: "var(--ivory)" }}
+    >
       <div className="max-w-[1400px] mx-auto px-6 md:px-10 grid md:grid-cols-12 gap-12 items-center">
         <div className="md:col-span-6 relative">
           <motion.div style={{ y }} className="relative aspect-[4/5] overflow-hidden">
-            <img src={craftImg} alt="Silversmith at work" loading="lazy" width={1400} height={1600} className="w-full h-full object-cover" />
+            <img
+              src={craftImg}
+              alt="Silversmith at work"
+              loading="lazy"
+              width={1400}
+              height={1600}
+              className="w-full h-full object-cover"
+            />
           </motion.div>
         </div>
         <div className="md:col-span-6">
           <p className="text-xs uppercase tracking-[0.4em] opacity-60 mb-6">— The Atelier</p>
           <h2 className="font-display text-5xl md:text-7xl leading-[0.95] mb-8">
-            Struck by hand.<br />
+            Struck by hand.
+            <br />
             <span className="script text-gold-gradient">Held for lifetimes.</span>
           </h2>
           <p className="text-lg leading-relaxed opacity-80 max-w-lg mb-10">
-            In our workshop, sterling silver is drawn, hammered and chased by fourth-generation silversmiths. No mould, no shortcut — only the slow rhythm of chisel on metal.
+            In our workshop, sterling silver is drawn, hammered and chased by fourth-generation
+            silversmiths. No mould, no shortcut — only the slow rhythm of chisel on metal.
           </p>
           <div className="grid grid-cols-3 gap-6 border-t border-foreground/15 pt-8">
             {[
@@ -300,19 +393,25 @@ function Ethos() {
   const x2 = useTransform(scrollYProgress, [0, 1], ["10%", "-10%"]);
   return (
     <section ref={ref} id="journal" className="py-28 md:py-40 overflow-hidden">
-      <motion.div style={{ x: x1 }} className="whitespace-nowrap font-display text-[18vw] leading-none text-foreground/[0.06]">
+      <motion.div
+        style={{ x: x1 }}
+        className="whitespace-nowrap font-display text-[18vw] leading-none text-foreground/[0.06]"
+      >
         heirloom · heirloom · heirloom
       </motion.div>
       <div className="w-full max-w-[1600px] mx-auto px-4 md:px-8 py-16 flex justify-center">
-        <img 
-          src={promiseGridImg} 
-          alt="Amrit Silver Ethos & Brand Grid" 
+        <img
+          src={promiseGridImg}
+          alt="Amrit Silver Ethos & Brand Grid"
           loading="lazy"
           decoding="async"
-          className="w-full h-auto object-cover rounded-3xl" 
+          className="w-full h-auto object-cover rounded-3xl"
         />
       </div>
-      <motion.div style={{ x: x2 }} className="whitespace-nowrap font-display text-[18vw] leading-none text-foreground/[0.06] text-right">
+      <motion.div
+        style={{ x: x2 }}
+        className="whitespace-nowrap font-display text-[18vw] leading-none text-foreground/[0.06] text-right"
+      >
         amrit · amrit · amrit
       </motion.div>
     </section>
@@ -321,14 +420,28 @@ function Ethos() {
 
 function Testimonials() {
   const items = [
-    { q: "The rudraksh pendant Amrit made for my father is now the piece we pass down. Nothing else in our home carries this weight.", n: "Ananya R., Jaipur" },
-    { q: "I've bought silver in Milan, Bangkok, Mumbai. Nothing has the soul of what leaves this atelier.", n: "Kabir M., London" },
-    { q: "They restored my grandmother's antique bowl and it looks alive again. Craft as memory-keeping.", n: "Priya S., Delhi" },
+    {
+      q: "The rudraksh pendant Amrit made for my father is now the piece we pass down. Nothing else in our home carries this weight.",
+      n: "Ananya R., Jaipur",
+    },
+    {
+      q: "I've bought silver in Milan, Bangkok, Mumbai. Nothing has the soul of what leaves this atelier.",
+      n: "Kabir M., London",
+    },
+    {
+      q: "They restored my grandmother's antique bowl and it looks alive again. Craft as memory-keeping.",
+      n: "Priya S., Delhi",
+    },
   ];
   return (
-    <section className="py-28 md:py-40 border-y border-border/60" style={{ backgroundColor: "var(--wine-dark)" }}>
+    <section
+      className="py-28 md:py-40 border-y border-border/60"
+      style={{ backgroundColor: "var(--wine-dark)" }}
+    >
       <div className="max-w-[1400px] mx-auto px-6 md:px-10">
-        <p className="text-xs uppercase tracking-[0.4em] text-muted-foreground mb-16">— Kept & carried</p>
+        <p className="text-xs uppercase tracking-[0.4em] text-muted-foreground mb-16">
+          — Kept & carried
+        </p>
         <div className="grid md:grid-cols-3 gap-10 md:gap-16">
           {items.map((t, i) => (
             <motion.blockquote
@@ -340,7 +453,9 @@ function Testimonials() {
               className="space-y-6"
             >
               <p className="font-display text-2xl md:text-3xl leading-snug">"{t.q}"</p>
-              <footer className="text-xs uppercase tracking-[0.28em] text-muted-foreground">— {t.n}</footer>
+              <footer className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
+                — {t.n}
+              </footer>
             </motion.blockquote>
           ))}
         </div>
@@ -355,39 +470,51 @@ function Footer() {
       <div className="max-w-[1400px] mx-auto px-6 md:px-10">
         <div className="grid md:grid-cols-12 gap-12 mb-20">
           <div className="md:col-span-7">
-            <p className="text-xs uppercase tracking-[0.4em] text-muted-foreground mb-6">— Enquire</p>
+            <p className="text-xs uppercase tracking-[0.4em] text-muted-foreground mb-6">
+              — Enquire
+            </p>
             <h2 className="font-display text-5xl md:text-8xl leading-[0.9]">
               Begin a<br />
               <span className="script text-gold-gradient">private commission.</span>
             </h2>
             <p className="max-w-md mt-8 text-foreground/70 leading-relaxed">
-              Wedding sets, devotional idols, restored antiques — write to us and we'll design a piece that carries your family forward.
+              Wedding sets, devotional idols, restored antiques — write to us and we'll design a
+              piece that carries your family forward.
             </p>
           </div>
           <div className="md:col-span-5 space-y-5 md:pt-24">
-            <a href="mailto:hello@amritsilver.in" className="flex items-center gap-3 group border-t border-border/60 pt-5">
+            <a
+              href="mailto:hello@amritsilver.in"
+              className="flex items-center gap-3 group border-t border-border/60 pt-5"
+            >
               <Mail className="w-4 h-4 text-gold" />
-              <span className="text-lg group-hover:text-accent transition-colors">hello@amritsilver.in</span>
+              <span className="text-lg group-hover:text-accent transition-colors">
+                hello@amritsilver.in
+              </span>
               <ArrowUpRight className="w-4 h-4 ml-auto group-hover:rotate-45 transition-transform" />
             </a>
-            <a 
-              href="https://wa.me/message/C2OJJDR7K7CNB1" 
-              target="_blank" 
-              rel="noopener noreferrer" 
+            <a
+              href="https://wa.me/message/C2OJJDR7K7CNB1"
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center gap-3 group border-t border-border/60 pt-5"
             >
               <Phone className="w-4 h-4 text-gold" />
-              <span className="text-lg group-hover:text-accent transition-colors">+91 78774 95326</span>
+              <span className="text-lg group-hover:text-accent transition-colors">
+                +91 78774 95326
+              </span>
               <ArrowUpRight className="w-4 h-4 ml-auto group-hover:rotate-45 transition-transform" />
             </a>
-            <a 
-              href="https://www.instagram.com/amritsilver.in?igsh=Y3NlcTFqcGZqejNl&utm_source=qr" 
-              target="_blank" 
-              rel="noopener noreferrer" 
+            <a
+              href="https://www.instagram.com/amritsilver.in?igsh=Y3NlcTFqcGZqejNl&utm_source=qr"
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center gap-3 group border-t border-b border-border/60 py-5"
             >
               <Instagram className="w-4 h-4 text-gold" />
-              <span className="text-lg group-hover:text-accent transition-colors">@amritsilver.in</span>
+              <span className="text-lg group-hover:text-accent transition-colors">
+                @amritsilver.in
+              </span>
               <ArrowUpRight className="w-4 h-4 ml-auto group-hover:rotate-45 transition-transform" />
             </a>
           </div>
@@ -395,8 +522,12 @@ function Footer() {
 
         <div className="border-t border-border/60 pt-8 flex flex-col md:flex-row justify-between gap-4 text-xs uppercase tracking-[0.28em] text-muted-foreground">
           <div className="flex items-baseline gap-2">
-            <span className="font-display text-xl normal-case tracking-normal text-foreground">Amrit</span>
-            <span className="script text-xl text-gold-gradient normal-case tracking-normal">Silver</span>
+            <span className="font-display text-xl normal-case tracking-normal text-foreground">
+              Amrit
+            </span>
+            <span className="script text-xl text-gold-gradient normal-case tracking-normal">
+              Silver
+            </span>
           </div>
           <div>© {new Date().getFullYear()} Amrit Silver — Handcrafted in India</div>
         </div>
