@@ -47,15 +47,15 @@
   /* Core palette — derived from logo background #6B1A3A */
   --ivory: oklch(0.975 0.006 80);
   --ivory-soft: oklch(0.93 0.01 78);
-  --gold: oklch(0.74 0.10 78);
+  --gold: oklch(0.74 0.1 78);
   --gold-soft: oklch(0.86 0.06 82);
   --silver: oklch(0.72 0.008 90);
 
   /* Wine scale — logo background is #6B1A3A */
-  --wine:       oklch(0.37 0.13 5);   /* exact logo bg */
-  --wine-dark:  oklch(0.30 0.11 5);   /* deeper for depth */
-  --wine-light: oklch(0.44 0.12 5);   /* lighter tint for cards */
-  --wine-muted: oklch(0.50 0.09 8);   /* for muted surfaces */
+  --wine: oklch(0.37 0.13 5); /* exact logo bg */
+  --wine-dark: oklch(0.3 0.11 5); /* deeper for depth */
+  --wine-light: oklch(0.44 0.12 5); /* lighter tint for cards */
+  --wine-muted: oklch(0.5 0.09 8); /* for muted surfaces */
 
   /* Semantic tokens */
   --background: var(--wine);
@@ -82,8 +82,8 @@
   --cream: var(--wine);
 
   --shadow-elegant: 0 30px 80px -30px oklch(0.15 0.08 5 / 0.6);
-  --shadow-frame:   0 20px 60px -20px oklch(0.15 0.08 5 / 0.4);
-  --gradient-gold:  linear-gradient(135deg, oklch(0.82 0.09 82), oklch(0.66 0.13 70));
+  --shadow-frame: 0 20px 60px -20px oklch(0.15 0.08 5 / 0.4);
+  --gradient-gold: linear-gradient(135deg, oklch(0.82 0.09 82), oklch(0.66 0.13 70));
   --gradient-cream: radial-gradient(ellipse at 50% 0%, oklch(0.44 0.12 5), oklch(0.37 0.13 5) 65%);
 }
 
@@ -93,8 +93,12 @@
 }
 
 @layer base {
-  * { border-color: var(--color-border); }
-  html { scroll-behavior: smooth; }
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     background: var(--gradient-cream);
     color: var(--color-foreground);
@@ -102,7 +106,14 @@
     font-weight: 300;
     letter-spacing: 0.01em;
   }
-  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
 }
 
 @utility script {
@@ -139,13 +150,22 @@
 }
 
 @keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 @keyframes shimmer {
-  0%, 100% { opacity: 0.4; }
-  50% { opacity: 1; }
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 @utility shimmer {
@@ -154,5 +174,7 @@
 
 @utility no-scrollbar {
   scrollbar-width: none;
-  &::-webkit-scrollbar { display: none; }
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }

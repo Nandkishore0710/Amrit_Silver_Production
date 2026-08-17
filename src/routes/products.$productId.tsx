@@ -1,11 +1,17 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowLeft, Check, ChevronDown, ChevronLeft, ChevronRight, ShoppingBag } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ShoppingBag,
+} from "lucide-react";
 import { useState } from "react";
 import { products } from "@/data/products";
 import { toast } from "sonner";
 import { useCart } from "@/lib/cart";
-
 
 export const Route = createFileRoute("/products/$productId")({
   component: ProductDetails,
@@ -180,12 +186,11 @@ function ProductDetails() {
               {product.name}
             </h1>
 
-            <div className="font-display text-2xl text-foreground mb-8">
-              {product.price}
-            </div>
+            <div className="font-display text-2xl text-foreground mb-8">{product.price}</div>
 
             <p className="text-foreground/80 leading-relaxed mb-10 max-w-md text-sm md:text-base">
-              {product.blurb} Every piece is drawn, chased and finished entirely by hand in 925 sterling silver, ensuring a unique finish that will age beautifully with time.
+              {product.blurb} Every piece is drawn, chased and finished entirely by hand in 925
+              sterling silver, ensuring a unique finish that will age beautifully with time.
             </p>
 
             <div className="space-y-6 max-w-md">
@@ -199,8 +204,10 @@ function ProductDetails() {
                     onChange={(e) => setSelectedDevice(e.target.value)}
                     className="w-full appearance-none bg-muted/50 border border-border/50 rounded-none px-4 py-3.5 text-sm outline-none focus:border-foreground/50 transition-colors cursor-pointer"
                   >
-                    {deviceModels.map(model => (
-                      <option key={model} value={model}>{model}</option>
+                    {deviceModels.map((model) => (
+                      <option key={model} value={model}>
+                        {model}
+                      </option>
                     ))}
                   </select>
                   <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
@@ -223,26 +230,37 @@ function ProductDetails() {
                     "Add to Cart"
                   )}
                 </button>
-                <button onClick={handleBuyNow} className="bg-transparent border border-foreground text-foreground py-4 px-6 uppercase tracking-[0.2em] text-xs hover:bg-foreground hover:text-background transition-colors">
+                <button
+                  onClick={handleBuyNow}
+                  className="bg-transparent border border-foreground text-foreground py-4 px-6 uppercase tracking-[0.2em] text-xs hover:bg-foreground hover:text-background transition-colors"
+                >
                   Buy it now
                 </button>
               </div>
 
               <div className="pt-8 mt-8 border-t border-border/40 grid grid-cols-2 gap-6">
                 <div>
-                  <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-2">Material</div>
+                  <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-2">
+                    Material
+                  </div>
                   <div className="text-sm">925 Sterling Silver</div>
                 </div>
                 <div>
-                  <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-2">Crafting Time</div>
+                  <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-2">
+                    Crafting Time
+                  </div>
                   <div className="text-sm">7-10 Business Days</div>
                 </div>
                 <div>
-                  <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-2">Finish</div>
+                  <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-2">
+                    Finish
+                  </div>
                   <div className="text-sm">Hand-Chased & Polished</div>
                 </div>
                 <div>
-                  <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-2">Shipping</div>
+                  <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-2">
+                    Shipping
+                  </div>
                   <div className="text-sm">Complimentary</div>
                 </div>
               </div>
