@@ -1,31 +1,42 @@
 /**
  * Product Store — localStorage-backed CRUD for products.
  * Initializes from the static products.ts data on first use.
+ * Seamless fallback to static data if running during SSR or on clean browser.
  */
 
-import type { Product, Category } from "@/data/products";
+import { products as staticProducts, type Product, type Category } from "@/data/products";
 
 const PRODUCTS_KEY = "amrit-admin-products";
 const INIT_FLAG_KEY = "amrit-admin-products-initialized";
 
 export type { Product, Category };
 
-export function loadProducts(staticProducts: Product[]): Product[] {
+export function loadProducts(fallback: Product[] = staticProducts): Product[] {
+  if (typeof window === "undefined") return [...fallback];
   try {
     const initialized = localStorage.getItem(INIT_FLAG_KEY);
     if (!initialized) {
-      // First time — seed from static data
-      saveProducts(staticProducts);
+      saveProducts(fallback);
       localStorage.setItem(INIT_FLAG_KEY, "true");
-      return [...staticProducts];
+      return [...fallback];
     }
     const stored = localStorage.getItem(PRODUCTS_KEY);
     if (stored) return JSON.parse(stored) as Product[];
   } catch {}
-  return [...staticProducts];
+  return [...fallback];
+}
+
+export function getLiveProducts(): Product[] {
+  return loadProducts(staticProducts);
+}
+
+export function getLiveProductById(id: string): Product | undefined {
+  const all = getLiveProducts();
+  return all.find((p) => p.id === id);
 }
 
 export function saveProducts(products: Product[]): void {
+  if (typeof window === "undefined") return;
   localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
 }
 
@@ -50,6 +61,7 @@ export function deleteProduct(products: Product[], productId: string): Product[]
 }
 
 export function resetProducts(): void {
+  if (typeof window === "undefined") return;
   localStorage.removeItem(PRODUCTS_KEY);
   localStorage.removeItem(INIT_FLAG_KEY);
 }

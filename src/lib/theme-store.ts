@@ -282,3 +282,4 @@ export const COLOR_GROUPS = {
   "Accent & Muted": ["accent", "accent-foreground", "muted", "muted-foreground"] as const,
   "Interactive": ["destructive", "border", "input", "ring"] as const,
 };
+

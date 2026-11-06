@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useAdmin } from "@/lib/admin-context";
-import { Package, Palette, TrendingUp, Layers } from "lucide-react";
+import { Package, Palette, TrendingUp, Layers, ShieldCheck, KeyRound, ExternalLink, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/admin/")({
   component: AdminDashboard,
@@ -43,13 +43,21 @@ function AdminDashboard() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h2 className="font-display text-3xl md:text-4xl text-foreground">
-          Dashboard
-        </h2>
-        <p className="text-muted-foreground mt-2">
-          Manage your Amrit Silver store from here.
-        </p>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 className="font-display text-3xl md:text-4xl text-foreground">
+            Dashboard
+          </h2>
+          <p className="text-muted-foreground mt-2 text-sm">
+            Manage your Amrit Silver store, catalog, and aesthetics.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs bg-emerald-950/40 border border-emerald-800/40 text-emerald-400">
+            <ShieldCheck size={14} />
+            Secure Vercel-Ready Session
+          </span>
+        </div>
       </div>
 
       {/* Stats grid */}
@@ -130,6 +138,39 @@ function AdminDashboard() {
             )}
           </div>
         </Link>
+      </div>
+
+      {/* Security & Access Info Card */}
+      <div className="bg-card/70 rounded-xl border border-border/60 p-6 space-y-4">
+        <div className="flex items-center gap-2">
+          <KeyRound size={20} className="text-accent" />
+          <h3 className="font-display text-lg text-foreground">
+            Atelier Security & Hidden Access
+          </h3>
+        </div>
+        <div className="grid md:grid-cols-2 gap-4 text-xs text-muted-foreground leading-relaxed">
+          <div className="space-y-2 p-4 rounded-lg bg-background/50 border border-border/40">
+            <p className="font-medium text-foreground">🗝️ Secret Access Points</p>
+            <p>
+              • <strong>Hidden Link:</strong> Click the copyright <span className="text-foreground">©</span> symbol in the footer of your website.
+            </p>
+            <p>
+              • <strong>Keyboard Shortcut:</strong> Press <kbd className="px-1.5 py-0.5 rounded bg-card border border-border text-foreground font-mono">Ctrl + Shift + A</kbd> (or <kbd className="px-1.5 py-0.5 rounded bg-card border border-border text-foreground font-mono">Cmd + Shift + A</kbd> on Mac) from any page.
+            </p>
+          </div>
+          <div className="space-y-2 p-4 rounded-lg bg-background/50 border border-border/40">
+            <p className="font-medium text-foreground">🔒 Zero Server Dependencies</p>
+            <p>
+              • Protected with Web Crypto <strong>SHA-256</strong> passcode encryption.
+            </p>
+            <p>
+              • Operates 100% on <strong>Vercel</strong> and your custom domain without needing any external database or local backend server.
+            </p>
+            <p>
+              • You can change the security code anytime via the sidebar button.
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );

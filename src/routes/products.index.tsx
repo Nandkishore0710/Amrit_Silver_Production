@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, useScroll, useTransform } from "motion/react";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { ArrowUpRight, ArrowLeft, ShoppingBag } from "lucide-react";
 
 import craftImg from "@/assets/craft-hands.jpg";
 import logoImg from "@/assets/logo.png";
 import { products, type Product } from "@/data/products";
+import { getLiveProducts } from "@/lib/product-store";
 
 export const Route = createFileRoute("/products/")({
   head: () => ({
@@ -22,8 +23,14 @@ export const Route = createFileRoute("/products/")({
 const filters = ["All", "Deities", "Spirit Animals", "Monograms", "Embroidery"] as const;
 
 function Products() {
+  const [productList, setProductList] = useState<Product[]>(() => getLiveProducts());
   const [active, setActive] = useState<(typeof filters)[number]>("All");
-  const filtered = active === "All" ? products : products.filter((p) => p.category === active);
+
+  useEffect(() => {
+    setProductList(getLiveProducts());
+  }, []);
+
+  const filtered = active === "All" ? productList : productList.filter((p) => p.category === active);
 
   return (
     <main className="overflow-x-hidden bg-background text-foreground">

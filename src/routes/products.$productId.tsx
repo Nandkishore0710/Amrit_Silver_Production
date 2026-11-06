@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { ArrowLeft, Check, ChevronDown, ChevronLeft, ChevronRight, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { products } from "@/data/products";
+import { getLiveProductById } from "@/lib/product-store";
 import { toast } from "sonner";
 import { useCart } from "@/lib/cart";
 
@@ -10,7 +11,7 @@ import { useCart } from "@/lib/cart";
 export const Route = createFileRoute("/products/$productId")({
   component: ProductDetails,
   loader: ({ params }) => {
-    const product = products.find((p) => p.id === params.productId);
+    const product = getLiveProductById(params.productId) || products.find((p) => p.id === params.productId);
     if (!product) throw new Error("Product not found");
     return product;
   },

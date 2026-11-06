@@ -401,7 +401,21 @@ function Footer() {
             <span className="font-display text-xl normal-case tracking-normal text-foreground">Amrit</span>
             <span className="script text-xl text-gold-gradient normal-case tracking-normal">Silver</span>
           </div>
-          <div>© {new Date().getFullYear()} Amrit Silver — Handcrafted in India</div>
+          <div className="flex items-center gap-1">
+            <Link
+              to="/admin"
+              className="hover:text-foreground transition-colors cursor-default select-none"
+              title="Atelier Access"
+            >
+              ©
+            </Link>{" "}
+            <span>{new Date().getFullYear()} Amrit Silver — Handcrafted in India</span>
+            <Link
+              to="/admin"
+              aria-label="Atelier Access"
+              className="inline-block w-1.5 h-1.5 rounded-full bg-transparent hover:bg-accent/40 transition-colors ml-1 cursor-default"
+            />
+          </div>
         </div>
       </div>
     </footer>
