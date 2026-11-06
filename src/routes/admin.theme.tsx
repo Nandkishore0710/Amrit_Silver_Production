@@ -16,14 +16,17 @@ import {
   Eye,
   Sparkles,
   Layers,
-  Palette,
+  ArrowUpRight,
+  ShoppingBag,
+  Mail,
+  Phone,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/theme")({
   component: AdminTheme,
 });
 
-// Helper: Ensure we always have a clean 6-digit hex string for <input type="color">
+// Helper: Clean 6-digit hex string for <input type="color">
 function toHexColor(colorStr: string): string {
   if (!colorStr) return "#6B1A3A";
   const trimmed = colorStr.trim();
@@ -33,7 +36,6 @@ function toHexColor(colorStr: string): string {
       return `#${trimmed[1]}${trimmed[1]}${trimmed[2]}${trimmed[2]}${trimmed[3]}${trimmed[3]}`;
     }
   }
-  // Fallback to DOM computation if rgb or named color
   if (typeof document !== "undefined") {
     try {
       const el = document.createElement("div");
@@ -121,6 +123,499 @@ function ComponentColorField({
   );
 }
 
+// ─── Component-Specific Live Preview ─────────────────────────────────────────
+function SectionSpecificPreview({
+  sectionId,
+  theme,
+}: {
+  sectionId: string;
+  theme: ThemeColors;
+}) {
+  switch (sectionId) {
+    case "nav":
+      return (
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground">Showing: Navigation Bar</p>
+          <div
+            className="p-4 rounded-xl border flex items-center justify-between shadow-md transition-all"
+            style={{
+              backgroundColor: theme["nav-bg"],
+              borderColor: theme["nav-border"],
+              color: theme["nav-text"],
+            }}
+          >
+            <div className="flex items-baseline gap-1.5">
+              <span className="font-display text-xl tracking-tight" style={{ color: theme["nav-text"] }}>
+                Amrit
+              </span>
+              <span className="script text-xl" style={{ color: theme["nav-hover"] || theme["accent"] }}>
+                Silver
+              </span>
+            </div>
+            <nav className="flex gap-5 text-xs uppercase tracking-widest font-sans">
+              <span style={{ color: theme["nav-text"] }}>Collection</span>
+              <span style={{ color: theme["nav-hover"] || theme["accent"] }}>Products</span>
+              <span style={{ color: theme["nav-text"] }}>Craft</span>
+            </nav>
+            <span
+              className="text-[11px] uppercase tracking-widest px-3 py-1 rounded border transition-colors"
+              style={{
+                color: theme["nav-text"],
+                borderColor: theme["nav-text"],
+              }}
+            >
+              WhatsApp
+            </span>
+          </div>
+        </div>
+      );
+
+    case "hero":
+      return (
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground">Showing: Hero Section Banner</p>
+          <div
+            className="p-8 rounded-xl border shadow-md text-center space-y-4 transition-all"
+            style={{
+              backgroundColor: theme["hero-bg"],
+            }}
+          >
+            <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
+              Est. — Handcrafted in India
+            </p>
+            <h4
+              className="font-display text-4xl md:text-5xl leading-tight"
+              style={{ color: theme["hero-heading"] }}
+            >
+              Heirloom{" "}
+              <span
+                className="script inline-block text-5xl ml-2"
+                style={{ color: theme["hero-accent"] }}
+              >
+                in silver.
+              </span>
+            </h4>
+            <p
+              className="text-xs max-w-md mx-auto leading-relaxed"
+              style={{ color: theme["hero-text"] }}
+            >
+              Amrit Silver crafts heirloom silver jewellery, phone covers, idols & antiques the old way — by hand, by fire, by memory.
+            </p>
+            <div>
+              <span
+                className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] border-b pb-1 font-medium"
+                style={{
+                  color: theme["hero-cta"],
+                  borderColor: theme["hero-cta"],
+                }}
+              >
+                See all designs <ArrowUpRight size={14} />
+              </span>
+            </div>
+          </div>
+        </div>
+      );
+
+    case "marquee":
+      return (
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground">Showing: Marquee Ribbon</p>
+          <div
+            className="py-4 px-6 rounded-xl border flex items-center justify-center gap-6 font-display text-2xl tracking-widest uppercase overflow-hidden shadow-md"
+            style={{
+              backgroundColor: theme["marquee-bg"],
+              color: theme["marquee-text"],
+              borderColor: theme["border"],
+            }}
+          >
+            <span>Handcrafted</span>
+            <span style={{ color: theme["marquee-dot"] }}>•</span>
+            <span>925 Silver</span>
+            <span style={{ color: theme["marquee-dot"] }}>•</span>
+            <span>Heirloom</span>
+            <span style={{ color: theme["marquee-dot"] }}>•</span>
+            <span>Made in India</span>
+          </div>
+        </div>
+      );
+
+    case "collections":
+      return (
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground">Showing: Best Sellers / Collections Card</p>
+          <div
+            className="p-6 rounded-xl border space-y-4 shadow-md transition-all"
+            style={{
+              backgroundColor: theme["collections-bg"],
+              borderColor: theme["border"],
+            }}
+          >
+            <div className="flex items-center justify-between">
+              <h4 className="font-display text-2xl" style={{ color: theme["collections-heading"] }}>
+                See our best sellers.
+              </h4>
+              <span className="text-xs uppercase tracking-widest text-muted-foreground">01 / 04</span>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-4 items-center pt-2">
+              <div
+                className="aspect-[4/3] rounded-xl flex items-center justify-center shadow-inner text-xs font-mono"
+                style={{
+                  backgroundColor: theme["collection-card-bg"],
+                  color: "#333",
+                }}
+              >
+                Silver Phone Cover Preview
+              </div>
+              <div className="space-y-2">
+                <h5 className="font-display text-xl" style={{ color: theme["collection-card-title"] }}>
+                  Deity & Spiritual Covers
+                </h5>
+                <p className="text-xs leading-relaxed" style={{ color: theme["collection-card-text"] }}>
+                  Hand-chased sacred motifs crafted in solid 925 sterling silver for iPhone & Galaxy.
+                </p>
+                <span
+                  className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest pt-2 font-medium"
+                  style={{ color: theme["collection-link"] }}
+                >
+                  View pieces <ArrowUpRight size={13} />
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+
+    case "craft":
+      return (
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground">Showing: Craft & Story Section</p>
+          <div
+            className="p-6 rounded-xl border space-y-4 shadow-md transition-all"
+            style={{
+              backgroundColor: theme["craft-bg"],
+              borderColor: theme["border"],
+            }}
+          >
+            <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">— The Atelier</p>
+            <h4 className="font-display text-3xl leading-snug" style={{ color: theme["craft-heading"] }}>
+              Struck by hand. Held for lifetimes.
+            </h4>
+            <p className="text-xs leading-relaxed max-w-lg" style={{ color: theme["craft-text"] }}>
+              In our workshop, sterling silver is drawn, hammered and chased by fourth-generation silversmiths.
+            </p>
+            <div className="grid grid-cols-3 gap-4 pt-3 border-t border-border/40">
+              <div>
+                <div className="font-display text-3xl font-semibold" style={{ color: theme["craft-stat"] }}>
+                  04
+                </div>
+                <div className="text-[10px] uppercase text-muted-foreground">Generations</div>
+              </div>
+              <div>
+                <div className="font-display text-3xl font-semibold" style={{ color: theme["craft-stat"] }}>
+                  925
+                </div>
+                <div className="text-[10px] uppercase text-muted-foreground">Sterling Silver</div>
+              </div>
+              <div>
+                <div className="font-display text-3xl font-semibold" style={{ color: theme["craft-stat"] }}>
+                  100%
+                </div>
+                <div className="text-[10px] uppercase text-muted-foreground">Handmade</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+
+    case "ethos":
+      return (
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground">Showing: Ethos & Watermark Section</p>
+          <div
+            className="p-8 rounded-xl border text-center space-y-4 shadow-md transition-all overflow-hidden"
+            style={{
+              backgroundColor: theme["ethos-bg"],
+              borderColor: theme["border"],
+            }}
+          >
+            <div
+              className="font-display text-5xl uppercase tracking-widest font-bold select-none"
+              style={{ color: theme["ethos-watermark"] }}
+            >
+              HEIRLOOM · AMRIT
+            </div>
+            <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+              Behind every piece is our commitment to authenticity, weight, and artisan heritage.
+            </p>
+          </div>
+        </div>
+      );
+
+    case "testimonials":
+      return (
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground">Showing: Customer Reviews / Testimonials</p>
+          <div
+            className="p-6 rounded-xl border space-y-3 shadow-md transition-all"
+            style={{
+              backgroundColor: theme["testimonials-bg"],
+              borderColor: theme["border"],
+            }}
+          >
+            <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
+              — Kept & carried
+            </p>
+            <blockquote
+              className="font-display text-2xl leading-snug italic"
+              style={{ color: theme["testimonial-quote"] }}
+            >
+              "The silver cover Amrit made for my phone is incredible. It feels so premium and the details are unmatched."
+            </blockquote>
+            <p
+              className="text-xs uppercase tracking-widest font-mono"
+              style={{ color: theme["testimonial-author"] }}
+            >
+              — Ananya R., Jaipur
+            </p>
+          </div>
+        </div>
+      );
+
+    case "footer":
+      return (
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground">Showing: Footer & Enquiries</p>
+          <div
+            className="p-6 rounded-xl border space-y-5 shadow-md transition-all"
+            style={{
+              backgroundColor: theme["footer-bg"],
+              borderColor: theme["border"],
+            }}
+          >
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground mb-1">— Enquire</p>
+              <h4 className="font-display text-3xl leading-snug" style={{ color: theme["footer-heading"] }}>
+                Begin a{" "}
+                <span className="script text-4xl ml-1" style={{ color: theme["footer-accent"] }}>
+                  private commission.
+                </span>
+              </h4>
+            </div>
+            <div className="flex flex-wrap gap-4 text-xs">
+              <span className="inline-flex items-center gap-1.5" style={{ color: theme["footer-link"] }}>
+                <Mail size={14} /> hello@amritsilver.in
+              </span>
+              <span className="inline-flex items-center gap-1.5" style={{ color: theme["footer-link"] }}>
+                <Phone size={14} /> +91 78774 95326
+              </span>
+            </div>
+            <div
+              className="pt-3 border-t text-[11px] uppercase tracking-widest"
+              style={{
+                borderColor: theme["border"],
+                color: theme["footer-copy"],
+              }}
+            >
+              © {new Date().getFullYear()} Amrit Silver — Handcrafted in India
+            </div>
+          </div>
+        </div>
+      );
+
+    case "catalog":
+      return (
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground">Showing: Products Catalog & Filter Bar</p>
+          <div
+            className="p-6 rounded-xl border space-y-5 shadow-md transition-all"
+            style={{
+              backgroundColor: theme["catalog-bg"],
+              borderColor: theme["border"],
+            }}
+          >
+            {/* Filter Tabs Preview */}
+            <div className="flex gap-4 border-b pb-2 text-xs uppercase tracking-widest font-sans" style={{ borderColor: theme["border"] }}>
+              <span
+                className="border-b-2 pb-1 font-semibold"
+                style={{
+                  color: theme["catalog-filter-active"],
+                  borderColor: theme["catalog-filter-active"],
+                }}
+              >
+                All
+              </span>
+              <span style={{ color: theme["catalog-filter-inactive"] }}>Deities</span>
+              <span style={{ color: theme["catalog-filter-inactive"] }}>Spirit Animals</span>
+              <span style={{ color: theme["catalog-filter-inactive"] }}>Monograms</span>
+            </div>
+
+            {/* Product Card Preview */}
+            <div className="grid grid-cols-2 gap-4">
+              <div
+                className="p-3.5 rounded-xl border space-y-2"
+                style={{
+                  backgroundColor: theme["card"],
+                  borderColor: theme["border"],
+                }}
+              >
+                <div
+                  className="aspect-[4/3] rounded-lg flex items-center justify-center text-xs font-mono"
+                  style={{
+                    backgroundColor: theme["catalog-card-bg"],
+                    color: "#333",
+                  }}
+                >
+                  Cover Image
+                </div>
+                <h5 className="font-display text-base truncate" style={{ color: theme["catalog-title"] }}>
+                  Mahadev Trishul
+                </h5>
+                <p className="text-xs font-semibold" style={{ color: theme["catalog-price"] }}>
+                  ₹5,999
+                </p>
+              </div>
+
+              <div
+                className="p-4 rounded-xl border flex flex-col justify-between"
+                style={{
+                  backgroundColor: theme["catalog-cta-bg"],
+                  borderColor: theme["border"],
+                }}
+              >
+                <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Bespoke</p>
+                <p className="font-display text-lg leading-snug" style={{ color: theme["foreground"] }}>
+                  Want a custom motif?
+                </p>
+                <span
+                  className="text-xs uppercase tracking-widest font-medium"
+                  style={{ color: theme["accent"] }}
+                >
+                  Commission Now →
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+
+    case "detail":
+      return (
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground">Showing: Product Details Page Elements</p>
+          <div
+            className="p-6 rounded-xl border space-y-4 shadow-md transition-all"
+            style={{
+              backgroundColor: theme["detail-bg"],
+              borderColor: theme["border"],
+            }}
+          >
+            <h4 className="font-display text-3xl" style={{ color: theme["detail-title"] }}>
+              Eagle in Flight — 925 Silver
+            </h4>
+            <div className="font-display text-2xl font-semibold" style={{ color: theme["detail-price"] }}>
+              ₹5,999
+            </div>
+            <div className="space-y-1.5 max-w-xs">
+              <span className="text-[10px] uppercase tracking-widest text-muted-foreground">Device Model</span>
+              <div
+                className="px-3 py-2 rounded border text-xs"
+                style={{
+                  backgroundColor: theme["detail-selector-bg"],
+                  color: theme["detail-selector-text"],
+                  borderColor: theme["border"],
+                }}
+              >
+                iPhone 16 Pro Max
+              </div>
+            </div>
+            <button
+              className="w-full max-w-xs py-3 px-4 rounded text-xs uppercase tracking-widest font-medium shadow-sm transition-opacity"
+              style={{
+                backgroundColor: theme["detail-btn-bg"],
+                color: theme["detail-btn-text"],
+              }}
+            >
+              Add to Commission
+            </button>
+          </div>
+        </div>
+      );
+
+    case "cart":
+      return (
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground">Showing: Cart Page Elements</p>
+          <div
+            className="p-6 rounded-xl border space-y-4 shadow-md transition-all"
+            style={{
+              backgroundColor: theme["cart-bg"],
+              borderColor: theme["border"],
+            }}
+          >
+            <div className="flex items-center justify-between">
+              <h4 className="font-display text-2xl" style={{ color: theme["foreground"] }}>
+                Your Cart
+              </h4>
+              <span className="text-xs text-muted-foreground">1 piece</span>
+            </div>
+            <div
+              className="p-3.5 rounded-lg border flex items-center justify-between"
+              style={{
+                backgroundColor: theme["cart-card-bg"],
+                borderColor: theme["border"],
+              }}
+            >
+              <div>
+                <p className="text-xs font-medium" style={{ color: theme["foreground"] }}>
+                  Mahadev Trishul — iPhone 16 Pro Max
+                </p>
+                <p className="text-xs" style={{ color: theme["accent"] }}>₹5,999</p>
+              </div>
+              <span className="text-xs text-muted-foreground">Qty: 1</span>
+            </div>
+            <button
+              className="w-full py-3 rounded text-xs uppercase tracking-widest font-medium shadow-sm"
+              style={{
+                backgroundColor: theme["cart-checkout-bg"],
+                color: theme["cart-checkout-text"],
+              }}
+            >
+              Commission Now
+            </button>
+          </div>
+        </div>
+      );
+
+    default:
+      return (
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground">Showing: Global Palette & Surfaces</p>
+          <div
+            className="p-6 rounded-xl border space-y-4 shadow-md"
+            style={{
+              backgroundColor: theme["background"],
+              color: theme["foreground"],
+              borderColor: theme["border"],
+            }}
+          >
+            <h4 className="font-display text-2xl">Global Surfaces</h4>
+            <div className="grid grid-cols-3 gap-3 text-center text-xs">
+              <div className="p-3 rounded border" style={{ backgroundColor: theme["card"], borderColor: theme["border"] }}>
+                Card Surface
+              </div>
+              <div className="p-3 rounded border" style={{ backgroundColor: theme["accent"], color: theme["accent-foreground"] }}>
+                Accent Color
+              </div>
+              <div className="p-3 rounded border" style={{ backgroundColor: theme["secondary"], color: theme["secondary-foreground"] }}>
+                Secondary Surface
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+  }
+}
+
 function AdminTheme() {
   const {
     currentTheme,
@@ -159,7 +654,7 @@ function AdminTheme() {
             Theme & Component Customizer
           </h2>
           <p className="text-muted-foreground text-sm mt-1">
-            Pick custom colors for every component separately. Changes take effect in real time.
+            Pick custom colors for each component. The preview updates specifically for the chosen section.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -219,7 +714,6 @@ function AdminTheme() {
                   colorKey={field.key as keyof ThemeColors}
                   value={
                     currentTheme[field.key as keyof ThemeColors] ||
-                    DEFAULT_THEME[field.key as keyof ThemeColors] ||
                     "#6B1A3A"
                   }
                   onChange={(val) =>
@@ -230,151 +724,19 @@ function AdminTheme() {
             </div>
           </div>
 
-          {/* Live Component Preview */}
+          {/* Section-Specific Live Preview */}
           <div className="bg-card rounded-2xl border border-border/70 p-6 space-y-4">
             <div className="flex items-center gap-2">
               <Eye size={18} className="text-accent" />
               <h3 className="font-display text-xl text-foreground">
-                Live Storefront Preview
+                Section Live Preview
               </h3>
             </div>
 
-            <div
-              className="rounded-xl border border-border/80 overflow-hidden shadow-lg p-6 space-y-6 transition-all"
-              style={{
-                backgroundColor: currentTheme["background"] || currentTheme["hero-bg"],
-                color: currentTheme["foreground"],
-              }}
-            >
-              {/* Preview Navbar */}
-              <div
-                className="p-3 rounded-lg border flex items-center justify-between"
-                style={{
-                  backgroundColor: currentTheme["nav-bg"] || "transparent",
-                  borderColor: currentTheme["nav-border"] || "rgba(255,255,255,0.1)",
-                  color: currentTheme["nav-text"],
-                }}
-              >
-                <span className="font-display text-lg tracking-wider font-semibold">
-                  Amrit Silver
-                </span>
-                <div className="flex gap-4 text-xs">
-                  <span style={{ color: currentTheme["nav-text"] }}>Home</span>
-                  <span style={{ color: currentTheme["nav-hover"] || currentTheme["accent"] }}>
-                    Covers
-                  </span>
-                  <span style={{ color: currentTheme["nav-text"] }}>Cart</span>
-                </div>
-              </div>
-
-              {/* Preview Hero */}
-              <div
-                className="p-6 rounded-lg text-center space-y-3"
-                style={{
-                  backgroundColor: currentTheme["hero-bg"],
-                }}
-              >
-                <h4
-                  className="font-display text-3xl md:text-4xl"
-                  style={{ color: currentTheme["hero-heading"] || currentTheme["foreground"] }}
-                >
-                  Heirloom{" "}
-                  <span
-                    className="script inline-block text-4xl"
-                    style={{ color: currentTheme["hero-accent"] || currentTheme["accent"] }}
-                  >
-                    in silver.
-                  </span>
-                </h4>
-                <p
-                  className="text-xs max-w-sm mx-auto"
-                  style={{ color: currentTheme["hero-text"] || currentTheme["muted-foreground"] }}
-                >
-                  Handcrafted silver jewellery, idols and phone covers shaped by Indian silversmiths.
-                </p>
-                <button
-                  className="px-4 py-2 rounded-md text-xs font-medium uppercase tracking-wider shadow-sm"
-                  style={{
-                    backgroundColor: currentTheme["accent"],
-                    color: currentTheme["accent-foreground"],
-                  }}
-                >
-                  See all designs
-                </button>
-              </div>
-
-              {/* Preview Marquee Ribbon */}
-              <div
-                className="py-3 px-4 rounded-lg flex items-center justify-center gap-4 text-xs font-display tracking-widest uppercase overflow-hidden"
-                style={{
-                  backgroundColor: currentTheme["marquee-bg"],
-                  color: currentTheme["marquee-text"],
-                }}
-              >
-                <span>Handcrafted</span>
-                <span style={{ color: currentTheme["marquee-dot"] || currentTheme["accent"] }}>•</span>
-                <span>925 Silver</span>
-                <span style={{ color: currentTheme["marquee-dot"] || currentTheme["accent"] }}>•</span>
-                <span>Heirloom</span>
-              </div>
-
-              {/* Preview Product Card */}
-              <div className="grid grid-cols-2 gap-4">
-                <div
-                  className="p-4 rounded-xl border space-y-2"
-                  style={{
-                    backgroundColor: currentTheme["card"],
-                    borderColor: currentTheme["border"],
-                  }}
-                >
-                  <div
-                    className="h-24 rounded-lg flex items-center justify-center text-xs font-mono"
-                    style={{
-                      backgroundColor: currentTheme["catalog-card-bg"] || "#FFFFFF",
-                      color: "#333",
-                    }}
-                  >
-                    Product Image
-                  </div>
-                  <h5
-                    className="font-display text-base"
-                    style={{ color: currentTheme["catalog-title"] || currentTheme["foreground"] }}
-                  >
-                    Mahadev Trishul
-                  </h5>
-                  <p
-                    className="text-xs font-semibold"
-                    style={{ color: currentTheme["catalog-price"] || currentTheme["accent"] }}
-                  >
-                    ₹5,999
-                  </p>
-                </div>
-
-                <div
-                  className="p-4 rounded-xl border space-y-2"
-                  style={{
-                    backgroundColor: currentTheme["testimonials-bg"],
-                    borderColor: currentTheme["border"],
-                  }}
-                >
-                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                    Testimonials
-                  </p>
-                  <p
-                    className="text-xs italic"
-                    style={{ color: currentTheme["testimonial-quote"] || currentTheme["foreground"] }}
-                  >
-                    "The silver cover Amrit made for my phone is incredible."
-                  </p>
-                  <p
-                    className="text-[10px] uppercase"
-                    style={{ color: currentTheme["testimonial-author"] || currentTheme["muted-foreground"] }}
-                  >
-                    — Ananya R., Jaipur
-                  </p>
-                </div>
-              </div>
-            </div>
+            <SectionSpecificPreview
+              sectionId={activeSectionId}
+              theme={currentTheme}
+            />
           </div>
         </div>
 
@@ -389,7 +751,7 @@ function AdminTheme() {
               </h3>
             </div>
             <p className="text-xs text-muted-foreground">
-              Click any theme to style every component simultaneously:
+              Click any theme to transform every component together:
             </p>
 
             <div className="space-y-2.5">

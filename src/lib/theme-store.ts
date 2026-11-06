@@ -109,103 +109,130 @@ export interface ThemePreset {
   isDefault?: boolean;
 }
 
+// Helper to construct a complete, 100% unified theme where every component matches
+export function buildFullPalette(opts: {
+  bg: string;
+  bgDark: string;
+  card: string;
+  fg: string;
+  fgMuted: string;
+  accent: string;
+  accentSoft: string;
+  border?: string;
+  collectionCardBg?: string;
+}): ThemeColors {
+  const border = opts.border || "rgba(255, 255, 255, 0.18)";
+  const collectionCardBg = opts.collectionCardBg || "#FFFFFF";
+
+  return {
+    background: opts.bg,
+    foreground: opts.fg,
+    "body-bg": opts.bg,
+    card: opts.card,
+    "card-foreground": opts.fg,
+    primary: opts.fg,
+    "primary-foreground": opts.bgDark,
+    secondary: opts.card,
+    "secondary-foreground": opts.fg,
+    accent: opts.accent,
+    "accent-foreground": opts.bgDark,
+    muted: opts.card,
+    "muted-foreground": opts.fgMuted,
+    border,
+    gold: opts.accent,
+    "gold-soft": opts.accentSoft,
+    silver: "#C0C0C0",
+    wine: opts.bg,
+    "wine-dark": opts.bgDark,
+    "wine-light": opts.card,
+
+    // Navigation Bar
+    "nav-bg": opts.bg,
+    "nav-text": opts.fg,
+    "nav-hover": opts.accent,
+    "nav-border": border,
+
+    // Hero Section
+    "hero-bg": opts.bg,
+    "hero-heading": opts.fg,
+    "hero-accent": opts.accent,
+    "hero-text": opts.fgMuted,
+    "hero-cta": opts.fg,
+
+    // Marquee Banners
+    "marquee-bg": opts.bgDark,
+    "marquee-text": opts.fg,
+    "marquee-dot": opts.accent,
+
+    // Collections / Best Sellers
+    "collections-bg": opts.bg,
+    "collections-heading": opts.fg,
+    "collection-card-bg": collectionCardBg,
+    "collection-card-title": opts.fg,
+    "collection-card-text": opts.fgMuted,
+    "collection-link": opts.fg,
+
+    // Craft & Story
+    "craft-bg": opts.bgDark,
+    "craft-heading": opts.fg,
+    "craft-text": opts.fgMuted,
+    "craft-stat": opts.accent,
+
+    // Ethos / Brand Grid
+    "ethos-bg": opts.bg,
+    "ethos-watermark": "rgba(255, 255, 255, 0.06)",
+
+    // Testimonials Marquee
+    "testimonials-bg": opts.bgDark,
+    "testimonial-quote": opts.fg,
+    "testimonial-author": opts.fgMuted,
+
+    // Footer & Enquiries
+    "footer-bg": opts.bg,
+    "footer-heading": opts.fg,
+    "footer-accent": opts.accent,
+    "footer-link": opts.accent,
+    "footer-copy": opts.fgMuted,
+
+    // Products Catalog (/products)
+    "catalog-bg": opts.bg,
+    "catalog-title": opts.fg,
+    "catalog-price": opts.accent,
+    "catalog-card-bg": collectionCardBg,
+    "catalog-card-border": border,
+    "catalog-filter-active": opts.fg,
+    "catalog-filter-inactive": opts.fgMuted,
+    "catalog-cta-bg": opts.bgDark,
+
+    // Product Details Page
+    "detail-bg": opts.bg,
+    "detail-title": opts.fg,
+    "detail-price": opts.accent,
+    "detail-selector-bg": opts.card,
+    "detail-selector-text": opts.fg,
+    "detail-btn-bg": opts.fg,
+    "detail-btn-text": opts.bgDark,
+
+    // Cart Page
+    "cart-bg": opts.bg,
+    "cart-card-bg": opts.card,
+    "cart-checkout-bg": opts.accent,
+    "cart-checkout-text": opts.bgDark,
+  };
+}
+
 // ─── Default Production Theme (Amrit Wine) ──────────────────────────────────
-export const DEFAULT_THEME: ThemeColors = {
-  // Global & Core Palette
-  background: "#6B1A3A",
-  foreground: "#FAF7F2",
-  "body-bg": "#6B1A3A",
+export const DEFAULT_THEME: ThemeColors = buildFullPalette({
+  bg: "#6B1A3A",
+  bgDark: "#4A0E24",
   card: "#8B294F",
-  "card-foreground": "#FAF7F2",
-  primary: "#FAF7F2",
-  "primary-foreground": "#6B1A3A",
-  secondary: "#8B294F",
-  "secondary-foreground": "#FAF7F2",
+  fg: "#FAF7F2",
+  fgMuted: "#EDE7DF",
   accent: "#D4AF37",
-  "accent-foreground": "#4A0E24",
-  muted: "#8B294F",
-  "muted-foreground": "#EDE7DF",
+  accentSoft: "#E6CA65",
   border: "rgba(250, 247, 242, 0.2)",
-  gold: "#D4AF37",
-  "gold-soft": "#E6CA65",
-  silver: "#C0C0C0",
-  wine: "#6B1A3A",
-  "wine-dark": "#4A0E24",
-  "wine-light": "#8B294F",
-
-  // Navigation Bar
-  "nav-bg": "rgba(107, 26, 58, 0.85)",
-  "nav-text": "#FAF7F2",
-  "nav-hover": "#D4AF37",
-  "nav-border": "rgba(250, 247, 242, 0.2)",
-
-  // Hero Section
-  "hero-bg": "#6B1A3A",
-  "hero-heading": "#FAF7F2",
-  "hero-accent": "#D4AF37",
-  "hero-text": "#EDE7DF",
-  "hero-cta": "#FAF7F2",
-
-  // Marquee Banners
-  "marquee-bg": "#4A0E24",
-  "marquee-text": "#FAF7F2",
-  "marquee-dot": "#D4AF37",
-
-  // Collections / Best Sellers
-  "collections-bg": "#6B1A3A",
-  "collections-heading": "#FAF7F2",
-  "collection-card-bg": "#FFFFFF",
-  "collection-card-title": "#FAF7F2",
-  "collection-card-text": "#EDE7DF",
-  "collection-link": "#FAF7F2",
-
-  // Craft & Atelier Story
-  "craft-bg": "#6B1A3A",
-  "craft-heading": "#FAF7F2",
-  "craft-text": "#EDE7DF",
-  "craft-stat": "#D4AF37",
-
-  // Ethos / Brand Grid
-  "ethos-bg": "#6B1A3A",
-  "ethos-watermark": "rgba(250, 247, 242, 0.06)",
-
-  // Testimonials Marquee
-  "testimonials-bg": "#4A0E24",
-  "testimonial-quote": "#FAF7F2",
-  "testimonial-author": "#EDE7DF",
-
-  // Footer & Enquiries
-  "footer-bg": "#6B1A3A",
-  "footer-heading": "#FAF7F2",
-  "footer-accent": "#D4AF37",
-  "footer-link": "#D4AF37",
-  "footer-copy": "#EDE7DF",
-
-  // Products Catalog
-  "catalog-bg": "#6B1A3A",
-  "catalog-title": "#FAF7F2",
-  "catalog-price": "#D4AF37",
-  "catalog-card-bg": "#FFFFFF",
-  "catalog-card-border": "rgba(255, 255, 255, 0.6)",
-  "catalog-filter-active": "#FAF7F2",
-  "catalog-filter-inactive": "#EDE7DF",
-  "catalog-cta-bg": "#4A0E24",
-
-  // Product Details Page
-  "detail-bg": "#6B1A3A",
-  "detail-title": "#FAF7F2",
-  "detail-price": "#D4AF37",
-  "detail-selector-bg": "#8B294F",
-  "detail-selector-text": "#FAF7F2",
-  "detail-btn-bg": "#FAF7F2",
-  "detail-btn-text": "#4A0E24",
-
-  // Cart Page
-  "cart-bg": "#6B1A3A",
-  "cart-card-bg": "#8B294F",
-  "cart-checkout-bg": "#D4AF37",
-  "cart-checkout-text": "#4A0E24",
-};
+  collectionCardBg: "#FFFFFF",
+});
 
 // ─── Premade Theme Presets ───────────────────────────────────────────────────
 export const PREMADE_THEMES: ThemePreset[] = [
@@ -220,157 +247,61 @@ export const PREMADE_THEMES: ThemePreset[] = [
     id: "midnight-sapphire",
     name: "Midnight Sapphire",
     description: "Deep luxury midnight blue with glowing champagne gold.",
-    colors: {
-      ...DEFAULT_THEME,
-      background: "#0B1329",
-      foreground: "#F8FAFC",
-      "body-bg": "#0B1329",
+    colors: buildFullPalette({
+      bg: "#0B1329",
+      bgDark: "#060A17",
       card: "#16203D",
-      "card-foreground": "#F8FAFC",
-      primary: "#F8FAFC",
-      "primary-foreground": "#0B1329",
-      secondary: "#1E2C52",
-      "secondary-foreground": "#F8FAFC",
+      fg: "#F8FAFC",
+      fgMuted: "#CBD5E1",
       accent: "#E2BA55",
-      "accent-foreground": "#0B1329",
-      muted: "#16203D",
-      "muted-foreground": "#CBD5E1",
+      accentSoft: "#F3D382",
       border: "rgba(248, 250, 252, 0.18)",
-      gold: "#E2BA55",
-      "gold-soft": "#F3D382",
-      wine: "#0B1329",
-      "wine-dark": "#070C1A",
-      "wine-light": "#16203D",
-      "nav-bg": "rgba(11, 19, 41, 0.85)",
-      "marquee-bg": "#070C1A",
-      "testimonials-bg": "#070C1A",
-      "footer-bg": "#0B1329",
-      "catalog-bg": "#0B1329",
-      "catalog-cta-bg": "#070C1A",
-      "detail-bg": "#0B1329",
-      "detail-selector-bg": "#16203D",
-      "cart-bg": "#0B1329",
-      "cart-card-bg": "#16203D",
-      "cart-checkout-bg": "#E2BA55",
-      "cart-checkout-text": "#0B1329",
-    },
+    }),
   },
   {
     id: "emerald-heritage",
     name: "Emerald Heritage",
     description: "Imperial forest green with warm antique gold and ivory.",
-    colors: {
-      ...DEFAULT_THEME,
-      background: "#0D211A",
-      foreground: "#FDFBF7",
-      "body-bg": "#0D211A",
+    colors: buildFullPalette({
+      bg: "#0D211A",
+      bgDark: "#06130E",
       card: "#17362B",
-      "card-foreground": "#FDFBF7",
-      primary: "#FDFBF7",
-      "primary-foreground": "#0D211A",
-      secondary: "#214A3B",
-      "secondary-foreground": "#FDFBF7",
+      fg: "#FDFBF7",
+      fgMuted: "#D1E2DA",
       accent: "#DDB85A",
-      "accent-foreground": "#0D211A",
-      muted: "#17362B",
-      "muted-foreground": "#D1E2DA",
+      accentSoft: "#EBD088",
       border: "rgba(253, 251, 247, 0.18)",
-      gold: "#DDB85A",
-      "gold-soft": "#EBD088",
-      wine: "#0D211A",
-      "wine-dark": "#07130F",
-      "wine-light": "#17362B",
-      "nav-bg": "rgba(13, 33, 26, 0.85)",
-      "marquee-bg": "#07130F",
-      "testimonials-bg": "#07130F",
-      "footer-bg": "#0D211A",
-      "catalog-bg": "#0D211A",
-      "catalog-cta-bg": "#07130F",
-      "detail-bg": "#0D211A",
-      "detail-selector-bg": "#17362B",
-      "cart-bg": "#0D211A",
-      "cart-card-bg": "#17362B",
-      "cart-checkout-bg": "#DDB85A",
-      "cart-checkout-text": "#0D211A",
-    },
+    }),
   },
   {
     id: "obsidian-rose",
     name: "Obsidian & Rose",
     description: "Sleek jet-black obsidian paired with warm rose gold.",
-    colors: {
-      ...DEFAULT_THEME,
-      background: "#121214",
-      foreground: "#F5F5F7",
-      "body-bg": "#121214",
+    colors: buildFullPalette({
+      bg: "#121214",
+      bgDark: "#080809",
       card: "#202024",
-      "card-foreground": "#F5F5F7",
-      primary: "#F5F5F7",
-      "primary-foreground": "#121214",
-      secondary: "#2C2C32",
-      "secondary-foreground": "#F5F5F7",
+      fg: "#F5F5F7",
+      fgMuted: "#A1A1AA",
       accent: "#E59E87",
-      "accent-foreground": "#121214",
-      muted: "#202024",
-      "muted-foreground": "#A1A1AA",
+      accentSoft: "#F2BAA9",
       border: "rgba(245, 245, 247, 0.15)",
-      gold: "#E59E87",
-      "gold-soft": "#F2BAA9",
-      wine: "#121214",
-      "wine-dark": "#09090A",
-      "wine-light": "#202024",
-      "nav-bg": "rgba(18, 18, 20, 0.85)",
-      "marquee-bg": "#09090A",
-      "testimonials-bg": "#09090A",
-      "footer-bg": "#121214",
-      "catalog-bg": "#121214",
-      "catalog-cta-bg": "#09090A",
-      "detail-bg": "#121214",
-      "detail-selector-bg": "#202024",
-      "cart-bg": "#121214",
-      "cart-card-bg": "#202024",
-      "cart-checkout-bg": "#E59E87",
-      "cart-checkout-text": "#121214",
-    },
+    }),
   },
   {
     id: "royal-velvet",
     name: "Royal Velvet",
     description: "Regal deep amethyst violet with polished silver and platinum.",
-    colors: {
-      ...DEFAULT_THEME,
-      background: "#220D33",
-      foreground: "#FAF5FF",
-      "body-bg": "#220D33",
+    colors: buildFullPalette({
+      bg: "#220D33",
+      bgDark: "#13061D",
       card: "#371A52",
-      "card-foreground": "#FAF5FF",
-      primary: "#FAF5FF",
-      "primary-foreground": "#220D33",
-      secondary: "#4C2470",
-      "secondary-foreground": "#FAF5FF",
+      fg: "#FAF5FF",
+      fgMuted: "#D8B4FE",
       accent: "#DFB0FF",
-      "accent-foreground": "#220D33",
-      muted: "#371A52",
-      "muted-foreground": "#D8B4FE",
+      accentSoft: "#EAC6FF",
       border: "rgba(250, 245, 255, 0.18)",
-      gold: "#DFB0FF",
-      "gold-soft": "#EAC6FF",
-      wine: "#220D33",
-      "wine-dark": "#160722",
-      "wine-light": "#371A52",
-      "nav-bg": "rgba(34, 13, 51, 0.85)",
-      "marquee-bg": "#160722",
-      "testimonials-bg": "#160722",
-      "footer-bg": "#220D33",
-      "catalog-bg": "#220D33",
-      "catalog-cta-bg": "#160722",
-      "detail-bg": "#220D33",
-      "detail-selector-bg": "#371A52",
-      "cart-bg": "#220D33",
-      "cart-card-bg": "#371A52",
-      "cart-checkout-bg": "#DFB0FF",
-      "cart-checkout-text": "#220D33",
-    },
+    }),
   },
 ];
 
@@ -523,8 +454,8 @@ export const COMPONENT_SECTIONS = [
 ] as const;
 
 // ─── Storage & DOM Application ───────────────────────────────────────────────
-const THEME_KEY = "amrit-admin-theme-v2";
-const CUSTOM_THEMES_KEY = "amrit-admin-custom-themes-v2";
+const THEME_KEY = "amrit-admin-theme-v3";
+const CUSTOM_THEMES_KEY = "amrit-admin-custom-themes-v3";
 
 export function loadTheme(): ThemeColors {
   if (typeof window === "undefined") return { ...DEFAULT_THEME };
@@ -532,7 +463,6 @@ export function loadTheme(): ThemeColors {
     const stored = localStorage.getItem(THEME_KEY);
     if (stored) {
       const parsed = JSON.parse(stored);
-      // Merge with default theme to ensure any new keys are present
       return { ...DEFAULT_THEME, ...parsed };
     }
   } catch {}

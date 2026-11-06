@@ -104,7 +104,12 @@ function Hero() {
     >
       <motion.div style={{ scale }} className="absolute inset-0 -z-10">
         <img src={heroImg} alt="" loading="eager" fetchPriority="high" decoding="async" className="w-full h-full object-cover object-center opacity-90" width={1600} height={1920} />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/30 to-background" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background: "linear-gradient(to bottom, var(--hero-bg, var(--background)) 0%, transparent 40%, var(--hero-bg, var(--background)) 95%)",
+          }}
+        />
       </motion.div>
 
       <motion.div style={{ y, opacity }} className="max-w-[1400px] mx-auto px-6 md:px-10 pt-24 md:pt-32 pb-32 md:pb-40">
