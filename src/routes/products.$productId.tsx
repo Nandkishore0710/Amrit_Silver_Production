@@ -65,7 +65,10 @@ function ProductDetails() {
   };
 
   return (
-    <main className="min-h-screen bg-background text-foreground overflow-x-hidden pt-24 pb-20">
+    <main
+      className="min-h-screen text-foreground overflow-x-hidden pt-24 pb-20"
+      style={{ backgroundColor: "var(--detail-bg, var(--background))" }}
+    >
       <div className="max-w-[1200px] mx-auto px-6 md:px-10">
         <div className="flex items-center justify-between mb-10">
           <Link
@@ -177,11 +180,17 @@ function ProductDetails() {
               {product.category}
             </div>
 
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl leading-tight mb-4 text-gold-gradient inline-block">
+            <h1
+              className="font-display text-4xl md:text-5xl lg:text-6xl leading-tight mb-4 inline-block"
+              style={{ color: "var(--detail-title, var(--foreground))" }}
+            >
               {product.name}
             </h1>
 
-            <div className="font-display text-2xl text-foreground mb-8">
+            <div
+              className="font-display text-2xl mb-8"
+              style={{ color: "var(--detail-price, var(--accent))" }}
+            >
               {product.price}
             </div>
 
@@ -198,7 +207,12 @@ function ProductDetails() {
                   <select
                     value={selectedDevice}
                     onChange={(e) => setSelectedDevice(e.target.value)}
-                    className="w-full appearance-none bg-muted/50 border border-border/50 rounded-none px-4 py-3.5 text-sm outline-none focus:border-foreground/50 transition-colors cursor-pointer"
+                    className="w-full appearance-none border rounded-none px-4 py-3.5 text-sm outline-none transition-colors cursor-pointer"
+                    style={{
+                      backgroundColor: "var(--detail-selector-bg, var(--card))",
+                      color: "var(--detail-selector-text, var(--foreground))",
+                      borderColor: "var(--border)",
+                    }}
                   >
                     {deviceModels.map(model => (
                       <option key={model} value={model}>{model}</option>
@@ -212,7 +226,11 @@ function ProductDetails() {
                 <button
                   onClick={handleAddToCart}
                   disabled={isAdding}
-                  className="bg-foreground text-background py-4 px-6 uppercase tracking-[0.2em] text-xs hover:bg-foreground/90 transition-colors flex items-center justify-center gap-2 relative"
+                  className="py-4 px-6 uppercase tracking-[0.2em] text-xs transition-colors flex items-center justify-center gap-2 relative shadow-sm"
+                  style={{
+                    backgroundColor: "var(--detail-btn-bg, var(--primary))",
+                    color: "var(--detail-btn-text, var(--primary-foreground))",
+                  }}
                 >
                   {isAdding ? (
                     <motion.div

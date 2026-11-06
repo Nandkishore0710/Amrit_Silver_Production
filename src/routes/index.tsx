@@ -58,7 +58,12 @@ function Nav() {
       initial={{ y: -30, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-background/70 border-b border-border/60"
+      className="fixed top-0 inset-x-0 z-50 backdrop-blur-md border-b"
+      style={{
+        backgroundColor: "var(--nav-bg, rgba(107, 26, 58, 0.85))",
+        borderColor: "var(--nav-border, rgba(250, 247, 242, 0.2))",
+        color: "var(--nav-text, var(--foreground))",
+      }}
     >
       <div className="max-w-[1400px] mx-auto px-6 md:px-10 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center py-1">
@@ -92,7 +97,11 @@ function Hero() {
   const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
   return (
-    <section ref={ref} className="relative min-h-[100svh] pt-16 grain overflow-hidden">
+    <section
+      ref={ref}
+      className="relative min-h-[100svh] pt-16 grain overflow-hidden"
+      style={{ backgroundColor: "var(--hero-bg, transparent)" }}
+    >
       <motion.div style={{ scale }} className="absolute inset-0 -z-10">
         <img src={heroImg} alt="" loading="eager" fetchPriority="high" decoding="async" className="w-full h-full object-cover object-center opacity-90" width={1600} height={1920} />
         <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/30 to-background" />
@@ -109,7 +118,10 @@ function Hero() {
             >
               Est. — Handcrafted in India
             </motion.p>
-            <h1 className="font-display text-[13vw] md:text-[9vw] leading-[0.9] tracking-tight pb-4">
+            <h1
+              className="font-display text-[13vw] md:text-[9vw] leading-[0.9] tracking-tight pb-4"
+              style={{ color: "var(--hero-heading, var(--foreground))" }}
+            >
               <motion.span
                 initial={{ opacity: 0, y: 40 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -123,7 +135,8 @@ function Hero() {
                 initial={{ opacity: 0, x: -30 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.6, duration: 1.0 }}
-                className="script text-gold-gradient text-[14vw] md:text-[10vw] leading-[1.1] inline-block pr-[0.15em] pb-[0.15em]"
+                className="script text-[14vw] md:text-[10vw] leading-[1.1] inline-block pr-[0.15em] pb-[0.15em]"
+                style={{ color: "var(--hero-accent, var(--accent))" }}
               >
                 in silver.
               </motion.span>
@@ -136,11 +149,18 @@ function Hero() {
             transition={{ delay: 1.1, duration: 1 }}
             className="md:col-span-4 md:pb-12 space-y-6"
           >
-            <p className="text-base md:text-lg max-w-sm text-foreground/80 leading-relaxed">
+            <p
+              className="text-base md:text-lg max-w-sm leading-relaxed"
+              style={{ color: "var(--hero-text, var(--foreground))", opacity: 0.85 }}
+            >
               Amrit Silver is a family atelier crafting silver jewellery, idols and antiques the old way — by hand, by fire, by memory.
             </p>
-            <Link to="/products" className="inline-flex items-center gap-3 group text-sm uppercase tracking-[0.28em]">
-              <span className="border-b border-foreground group-hover:border-accent transition-colors pb-0.5">See all designs</span>
+            <Link
+              to="/products"
+              className="inline-flex items-center gap-3 group text-sm uppercase tracking-[0.28em]"
+              style={{ color: "var(--hero-cta, var(--foreground))" }}
+            >
+              <span className="border-b border-current pb-0.5">See all designs</span>
               <ArrowUpRight className="w-4 h-4 group-hover:rotate-45 transition-transform" />
             </Link>
           </motion.div>
@@ -162,11 +182,24 @@ function Marquee() {
   const words = ["Handcrafted", "•", "925 Silver", "•", "Heirloom", "•", "Made in India", "•", "Since Generations", "•"];
   const line = [...words, ...words, ...words, ...words];
   return (
-    <section className="relative z-10 py-10 border-y border-border/60 overflow-hidden" style={{ backgroundColor: "var(--wine-dark)" }}>
+    <section
+      className="relative z-10 py-10 border-y border-border/60 overflow-hidden"
+      style={{
+        backgroundColor: "var(--marquee-bg, var(--wine-dark))",
+        color: "var(--marquee-text, var(--foreground))",
+      }}
+    >
       <div className="flex marquee-track whitespace-nowrap gap-10">
-
         {[...line, ...line].map((w, i) => (
-          <span key={i} className={`font-display text-4xl md:text-6xl ${w === "•" ? "text-gold" : ""}`}>{w}</span>
+          <span
+            key={i}
+            className="font-display text-4xl md:text-6xl"
+            style={{
+              color: w === "•" ? "var(--marquee-dot, var(--gold))" : "var(--marquee-text, var(--foreground))",
+            }}
+          >
+            {w}
+          </span>
         ))}
       </div>
     </section>
@@ -175,12 +208,12 @@ function Marquee() {
 
 function Collections() {
   return (
-    <section id="collections" className="py-28 md:py-40 relative">
+    <section id="collections" className="py-28 md:py-40 relative" style={{ backgroundColor: "var(--collections-bg, transparent)" }}>
       <div className="max-w-[1400px] mx-auto px-6 md:px-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16 md:mb-24">
           <div>
             <p className="text-xs uppercase tracking-[0.4em] text-muted-foreground mb-4">— The Collection</p>
-            <h2 className="font-display text-5xl md:text-7xl leading-none">
+            <h2 className="font-display text-5xl md:text-7xl leading-none" style={{ color: "var(--collections-heading, var(--foreground))" }}>
               See our <span className="script text-gold-gradient">best sellers.</span>
             </h2>
           </div>
@@ -223,10 +256,10 @@ function CollectionRow({ c, i }: { c: (typeof collections)[number]; i: number })
         </div>
         <div className={`md:col-span-4 ${flip ? "md:order-1" : "md:order-2"} perspective-[1000px]`}>
           <motion.div
-            style={{ y }}
+            style={{ y, backgroundColor: "var(--collection-card-bg, #FFFFFF)" }}
             whileHover={{ scale: 1.05, rotateY: flip ? -5 : 5, rotateX: 5 }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-white shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-white/60 backdrop-blur-md after:content-[''] after:absolute after:inset-0 after:bg-gradient-to-tr after:from-white/0 after:to-white/40 after:opacity-0 group-hover:after:opacity-100 after:transition-opacity after:duration-700"
+            className="relative aspect-[4/5] overflow-hidden rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-white/60 backdrop-blur-md after:content-[''] after:absolute after:inset-0 after:bg-gradient-to-tr after:from-white/0 after:to-white/40 after:opacity-0 group-hover:after:opacity-100 after:transition-opacity after:duration-700"
           >
             <motion.img
               src={c.img}
@@ -241,11 +274,19 @@ function CollectionRow({ c, i }: { c: (typeof collections)[number]; i: number })
           </motion.div>
         </div>
         <div className={`md:col-span-7 ${flip ? "md:order-2 md:pr-16" : "md:order-3 md:pl-16"}`}>
-          <h3 className="font-display text-4xl md:text-6xl leading-none mb-4 group-hover:text-gold-gradient transition-all">
+          <h3
+            className="font-display text-4xl md:text-6xl leading-none mb-4 group-hover:text-gold-gradient transition-all"
+            style={{ color: "var(--collection-card-title, var(--foreground))" }}
+          >
             {c.name}
           </h3>
-          <p className="text-foreground/70 max-w-md mb-6">{c.blurb}</p>
-          <span className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.28em]">
+          <p className="max-w-md mb-6" style={{ color: "var(--collection-card-text, var(--foreground))", opacity: 0.75 }}>
+            {c.blurb}
+          </p>
+          <span
+            className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.28em]"
+            style={{ color: "var(--collection-link, var(--foreground))" }}
+          >
             View pieces <ArrowUpRight className="w-4 h-4 group-hover:rotate-45 transition-transform" />
           </span>
         </div>
@@ -259,7 +300,15 @@ function Craft() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [-80, 80]);
   return (
-    <section id="craft" ref={ref} className="py-28 md:py-40 relative overflow-hidden" style={{ backgroundColor: "var(--wine-dark)", color: "var(--ivory)" }}>
+    <section
+      id="craft"
+      ref={ref}
+      className="py-28 md:py-40 relative overflow-hidden"
+      style={{
+        backgroundColor: "var(--craft-bg, var(--wine-dark))",
+        color: "var(--craft-text, var(--foreground))",
+      }}
+    >
       <div className="max-w-[1400px] mx-auto px-6 md:px-10 grid md:grid-cols-12 gap-12 items-center">
         <div className="md:col-span-6 relative">
           <motion.div style={{ y }} className="relative aspect-[4/5] overflow-hidden">
@@ -268,7 +317,10 @@ function Craft() {
         </div>
         <div className="md:col-span-6">
           <p className="text-xs uppercase tracking-[0.4em] opacity-60 mb-6">— The Atelier</p>
-          <h2 className="font-display text-5xl md:text-7xl leading-[0.95] mb-8">
+          <h2
+            className="font-display text-5xl md:text-7xl leading-[0.95] mb-8"
+            style={{ color: "var(--craft-heading, var(--foreground))" }}
+          >
             Struck by hand.<br />
             <span className="script text-gold-gradient">Held for lifetimes.</span>
           </h2>
@@ -282,7 +334,7 @@ function Craft() {
               ["100%", "Handmade"],
             ].map(([n, l]) => (
               <div key={l}>
-                <div className="font-display text-4xl mb-1">{n}</div>
+                <div className="font-display text-4xl mb-1" style={{ color: "var(--craft-stat, var(--gold))" }}>{n}</div>
                 <div className="text-[10px] uppercase tracking-[0.28em] opacity-60">{l}</div>
               </div>
             ))}
@@ -299,8 +351,16 @@ function Ethos() {
   const x1 = useTransform(scrollYProgress, [0, 1], ["-10%", "10%"]);
   const x2 = useTransform(scrollYProgress, [0, 1], ["10%", "-10%"]);
   return (
-    <section ref={ref} id="journal" className="py-28 md:py-40 overflow-hidden">
-      <motion.div style={{ x: x1 }} className="whitespace-nowrap font-display text-[18vw] leading-none text-foreground/[0.06]">
+    <section
+      ref={ref}
+      id="journal"
+      className="py-28 md:py-40 overflow-hidden"
+      style={{ backgroundColor: "var(--ethos-bg, transparent)" }}
+    >
+      <motion.div
+        style={{ x: x1, color: "var(--ethos-watermark, rgba(250, 247, 242, 0.06))" }}
+        className="whitespace-nowrap font-display text-[18vw] leading-none"
+      >
         heirloom · heirloom · heirloom
       </motion.div>
       <div className="w-full max-w-[1600px] mx-auto px-4 md:px-8 py-16 flex justify-center">
@@ -312,7 +372,10 @@ function Ethos() {
           className="w-full h-auto object-cover rounded-3xl"
         />
       </div>
-      <motion.div style={{ x: x2 }} className="whitespace-nowrap font-display text-[18vw] leading-none text-foreground/[0.06] text-right">
+      <motion.div
+        style={{ x: x2, color: "var(--ethos-watermark, rgba(250, 247, 242, 0.06))" }}
+        className="whitespace-nowrap font-display text-[18vw] leading-none text-right"
+      >
         amrit · amrit · amrit
       </motion.div>
     </section>
@@ -333,7 +396,10 @@ function Testimonials() {
   const line = [...items, ...items];
 
   return (
-    <section className="py-28 md:py-40 border-y border-border/60 overflow-hidden" style={{ backgroundColor: "var(--wine-dark)" }}>
+    <section
+      className="py-28 md:py-40 border-y border-border/60 overflow-hidden"
+      style={{ backgroundColor: "var(--testimonials-bg, var(--wine-dark))" }}
+    >
       <div className="max-w-[1400px] mx-auto px-6 md:px-10 mb-16">
         <p className="text-xs uppercase tracking-[0.4em] text-muted-foreground">— Kept & carried</p>
       </div>
@@ -343,8 +409,18 @@ function Testimonials() {
             key={i}
             className="w-[300px] md:w-[450px] shrink-0 space-y-6"
           >
-            <p className="font-display text-2xl md:text-3xl leading-snug whitespace-normal">"{t.q}"</p>
-            <footer className="text-xs uppercase tracking-[0.28em] text-muted-foreground">— {t.n}</footer>
+            <p
+              className="font-display text-2xl md:text-3xl leading-snug whitespace-normal"
+              style={{ color: "var(--testimonial-quote, var(--foreground))" }}
+            >
+              "{t.q}"
+            </p>
+            <footer
+              className="text-xs uppercase tracking-[0.28em]"
+              style={{ color: "var(--testimonial-author, var(--muted-foreground))" }}
+            >
+              — {t.n}
+            </footer>
           </div>
         ))}
       </div>
@@ -354,14 +430,26 @@ function Testimonials() {
 
 function Footer() {
   return (
-    <footer id="contact" className="py-24 md:py-32 relative">
+    <footer
+      id="contact"
+      className="py-24 md:py-32 relative"
+      style={{ backgroundColor: "var(--footer-bg, transparent)" }}
+    >
       <div className="max-w-[1400px] mx-auto px-6 md:px-10">
         <div className="grid md:grid-cols-12 gap-12 mb-20">
           <div className="md:col-span-7">
             <p className="text-xs uppercase tracking-[0.4em] text-muted-foreground mb-6">— Enquire</p>
-            <h2 className="font-display text-5xl md:text-8xl leading-[0.9]">
+            <h2
+              className="font-display text-5xl md:text-8xl leading-[0.9]"
+              style={{ color: "var(--footer-heading, var(--foreground))" }}
+            >
               Begin a<br />
-              <span className="script text-gold-gradient">private commission.</span>
+              <span
+                className="script"
+                style={{ color: "var(--footer-accent, var(--accent))" }}
+              >
+                private commission.
+              </span>
             </h2>
             <p className="max-w-md mt-8 text-foreground/70 leading-relaxed">
               Wedding sets, devotional idols, restored antiques — write to us and we'll design a piece that carries your family forward.
@@ -369,7 +457,7 @@ function Footer() {
           </div>
           <div className="md:col-span-5 space-y-5 md:pt-24">
             <a href="mailto:hello@amritsilver.in" className="flex items-center gap-3 group border-t border-border/60 pt-5">
-              <Mail className="w-4 h-4 text-gold" />
+              <Mail className="w-4 h-4" style={{ color: "var(--footer-link, var(--gold))" }} />
               <span className="text-lg group-hover:text-accent transition-colors">hello@amritsilver.in</span>
               <ArrowUpRight className="w-4 h-4 ml-auto group-hover:rotate-45 transition-transform" />
             </a>
@@ -379,7 +467,7 @@ function Footer() {
               rel="noopener noreferrer"
               className="flex items-center gap-3 group border-t border-border/60 pt-5"
             >
-              <Phone className="w-4 h-4 text-gold" />
+              <Phone className="w-4 h-4" style={{ color: "var(--footer-link, var(--gold))" }} />
               <span className="text-lg group-hover:text-accent transition-colors">+91 78774 95326</span>
               <ArrowUpRight className="w-4 h-4 ml-auto group-hover:rotate-45 transition-transform" />
             </a>
@@ -389,7 +477,7 @@ function Footer() {
               rel="noopener noreferrer"
               className="flex items-center gap-3 group border-t border-b border-border/60 py-5"
             >
-              <Instagram className="w-4 h-4 text-gold" />
+              <Instagram className="w-4 h-4" style={{ color: "var(--footer-link, var(--gold))" }} />
               <span className="text-lg group-hover:text-accent transition-colors">@amritsilver.in</span>
               <ArrowUpRight className="w-4 h-4 ml-auto group-hover:rotate-45 transition-transform" />
             </a>
@@ -401,7 +489,7 @@ function Footer() {
             <span className="font-display text-xl normal-case tracking-normal text-foreground">Amrit</span>
             <span className="script text-xl text-gold-gradient normal-case tracking-normal">Silver</span>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1" style={{ color: "var(--footer-copy, var(--muted-foreground))" }}>
             <Link
               to="/admin"
               className="hover:text-foreground transition-colors cursor-default select-none"

@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useAdmin } from "@/lib/admin-context";
 import { useState } from "react";
 import {
-  COLOR_GROUPS,
+  COMPONENT_SECTIONS,
   type ThemeColors,
   type ThemePreset,
 } from "@/lib/theme-store";
@@ -15,129 +15,106 @@ import {
   X,
   Eye,
   Sparkles,
+  Layers,
+  Palette,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/theme")({
   component: AdminTheme,
 });
 
-// Helper: Convert oklch string to a rough hex for the color picker
-function oklchToHex(oklch: string): string {
-  // This is a simple approximation — we show the picker and let users
-  // enter oklch values directly in the text field for precision
-  try {
-    const el = document.createElement("div");
-    el.style.color = oklch;
-    document.body.appendChild(el);
-    const computed = getComputedStyle(el).color;
-    document.body.removeChild(el);
-
-    const match = computed.match(
-      /rgba?\((\d+),\s*(\d+),\s*(\d+)/
-    );
-    if (match) {
-      const [, r, g, b] = match;
-      return `#${Number(r).toString(16).padStart(2, "0")}${Number(g).toString(16).padStart(2, "0")}${Number(b).toString(16).padStart(2, "0")}`;
+// Helper: Ensure we always have a clean 6-digit hex string for <input type="color">
+function toHexColor(colorStr: string): string {
+  if (!colorStr) return "#6B1A3A";
+  const trimmed = colorStr.trim();
+  if (trimmed.startsWith("#")) {
+    if (trimmed.length === 7) return trimmed;
+    if (trimmed.length === 4) {
+      return `#${trimmed[1]}${trimmed[1]}${trimmed[2]}${trimmed[2]}${trimmed[3]}${trimmed[3]}`;
     }
-  } catch {}
+  }
+  // Fallback to DOM computation if rgb or named color
+  if (typeof document !== "undefined") {
+    try {
+      const el = document.createElement("div");
+      el.style.color = trimmed;
+      document.body.appendChild(el);
+      const computed = getComputedStyle(el).color;
+      document.body.removeChild(el);
+      const match = computed.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (match) {
+        const [, r, g, b] = match;
+        return `#${Number(r).toString(16).padStart(2, "0")}${Number(g).toString(16).padStart(2, "0")}${Number(b).toString(16).padStart(2, "0")}`;
+      }
+    } catch {}
+  }
   return "#6B1A3A";
 }
 
-// Helper: Hex to oklch approximation
-function hexToOklch(hex: string): string {
-  try {
-    const el = document.createElement("div");
-    el.style.color = hex;
-    document.body.appendChild(el);
-    const computed = getComputedStyle(el).color;
-    document.body.removeChild(el);
-
-    const match = computed.match(
-      /rgba?\((\d+),\s*(\d+),\s*(\d+)/
-    );
-    if (match) {
-      const [, rs, gs, bs] = match;
-      const r = Number(rs) / 255;
-      const g = Number(gs) / 255;
-      const b = Number(bs) / 255;
-
-      // sRGB to linear
-      const toLinear = (c: number) =>
-        c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-      const lr = toLinear(r);
-      const lg = toLinear(g);
-      const lb = toLinear(b);
-
-      // Linear RGB to OKLab
-      const l_ = 0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb;
-      const m_ = 0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb;
-      const s_ = 0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb;
-
-      const l = Math.cbrt(l_);
-      const m = Math.cbrt(m_);
-      const s = Math.cbrt(s_);
-
-      const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
-      const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
-      const bVal = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-
-      const C = Math.sqrt(a * a + bVal * bVal);
-      let H = (Math.atan2(bVal, a) * 180) / Math.PI;
-      if (H < 0) H += 360;
-
-      return `oklch(${L.toFixed(2)} ${C.toFixed(3)} ${H.toFixed(0)})`;
-    }
-  } catch {}
-  return hex;
-}
-
-function ColorEditor({
+function ComponentColorField({
   label,
+  colorKey,
   value,
   onChange,
 }: {
   label: string;
+  colorKey: keyof ThemeColors;
   value: string;
-  onChange: (v: string) => void;
+  onChange: (val: string) => void;
 }) {
-  const [localValue, setLocalValue] = useState(value);
-  const hexColor = oklchToHex(value);
+  const [localText, setLocalText] = useState(value);
+  const hexVal = toHexColor(value);
 
-  const handleColorPick = (hex: string) => {
-    const oklch = hexToOklch(hex);
-    setLocalValue(oklch);
-    onChange(oklch);
+  const handlePick = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const pickedHex = e.target.value;
+    setLocalText(pickedHex);
+    onChange(pickedHex);
   };
 
-  const handleTextChange = (text: string) => {
-    setLocalValue(text);
+  const handleTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const text = e.target.value;
+    setLocalText(text);
+    if (text.startsWith("#") && (text.length === 7 || text.length === 4)) {
+      onChange(text);
+    } else if (text.startsWith("rgb") || text.startsWith("hsl")) {
+      onChange(text);
+    }
   };
 
-  const handleTextBlur = () => {
-    if (localValue !== value) {
-      onChange(localValue);
+  const handleBlur = () => {
+    if (localText.trim() && localText !== value) {
+      onChange(localText.trim());
     }
   };
 
   return (
-    <div className="flex items-center gap-3 py-2">
-      <div className="relative">
-        <input
-          type="color"
-          value={hexColor}
-          onChange={(e) => handleColorPick(e.target.value)}
-          className="w-10 h-10 rounded-md border border-border/60 cursor-pointer bg-transparent [&::-webkit-color-swatch]:rounded-sm [&::-webkit-color-swatch-wrapper]:p-1"
-        />
+    <div className="flex items-center justify-between gap-4 py-3 border-b border-border/40 last:border-b-0">
+      <div className="min-w-0 flex-1">
+        <label className="block text-xs font-medium text-foreground truncate">
+          {label}
+        </label>
+        <span className="text-[10px] text-muted-foreground font-mono">
+          --{colorKey}
+        </span>
       </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-xs text-muted-foreground mb-1">{label}</p>
+
+      <div className="flex items-center gap-2 shrink-0">
+        <div className="relative flex items-center">
+          <input
+            type="color"
+            value={hexVal}
+            onChange={handlePick}
+            className="w-9 h-9 rounded-md border border-border cursor-pointer bg-transparent p-0.5 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-sm [&::-webkit-color-swatch]:border-none shadow-sm"
+          />
+        </div>
         <input
           type="text"
-          value={localValue}
-          onChange={(e) => handleTextChange(e.target.value)}
-          onBlur={handleTextBlur}
-          onKeyDown={(e) => e.key === "Enter" && handleTextBlur()}
-          className="w-full px-2 py-1 rounded bg-background border border-border/60 text-foreground font-mono text-xs focus:outline-none focus:ring-1 focus:ring-ring"
+          value={localText}
+          onChange={handleTextChange}
+          onBlur={handleBlur}
+          onKeyDown={(e) => e.key === "Enter" && handleBlur()}
+          placeholder="#RRGGBB"
+          className="w-28 px-2.5 py-1.5 rounded-md bg-background border border-border text-foreground font-mono text-xs focus:outline-none focus:ring-1 focus:ring-accent"
         />
       </div>
     </div>
@@ -156,13 +133,14 @@ function AdminTheme() {
     deleteCustomTheme,
   } = useAdmin();
 
+  const [activeSectionId, setActiveSectionId] = useState<string>("nav");
   const [saveModalOpen, setSaveModalOpen] = useState(false);
   const [themeName, setThemeName] = useState("");
   const [themeDesc, setThemeDesc] = useState("");
-  const [activeGroup, setActiveGroup] = useState<string>(
-    Object.keys(COLOR_GROUPS)[0]
-  );
-  const [previewPreset, setPreviewPreset] = useState<string | null>(null);
+
+  const currentSection =
+    COMPONENT_SECTIONS.find((s) => s.id === activeSectionId) ||
+    COMPONENT_SECTIONS[0];
 
   const handleSaveCustom = () => {
     if (!themeName.trim()) return;
@@ -172,200 +150,280 @@ function AdminTheme() {
     setThemeDesc("");
   };
 
-  const allThemes = [...premadeThemes, ...customThemes];
-
   return (
     <div className="space-y-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-3xl text-foreground">Theme Editor</h2>
+          <h2 className="font-display text-3xl md:text-4xl text-foreground">
+            Theme & Component Customizer
+          </h2>
           <p className="text-muted-foreground text-sm mt-1">
-            Customize every color in the UI. Changes apply live.
+            Pick custom colors for every component separately. Changes take effect in real time.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={resetToDefault}
-            className="flex items-center gap-2 px-4 py-2 rounded-md text-sm border border-border/60 text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs border border-border/70 text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-colors"
           >
-            <RotateCcw size={16} />
+            <RotateCcw size={14} />
             Restore Default
           </button>
           <button
             onClick={() => setSaveModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-md text-sm bg-accent text-accent-foreground hover:bg-accent/90 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs bg-accent text-accent-foreground font-medium uppercase tracking-wider hover:bg-accent/90 transition-colors shadow-sm"
           >
-            <Save size={16} />
+            <Save size={14} />
             Save as Theme
           </button>
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-[1fr_340px] gap-8">
-        {/* ─── Color Editor ───────────────────────────────────────── */}
+      <div className="grid lg:grid-cols-[1fr_360px] gap-8">
+        {/* ─── Main Component Customizer ─────────────────────────────────── */}
         <div className="space-y-6">
-          {/* Group tabs */}
-          <div className="flex flex-wrap gap-2">
-            {Object.keys(COLOR_GROUPS).map((group) => (
+          {/* Section Selector Pills */}
+          <div className="flex flex-wrap gap-1.5 p-1.5 bg-card/70 rounded-xl border border-border/60">
+            {COMPONENT_SECTIONS.map((sec) => (
               <button
-                key={group}
-                onClick={() => setActiveGroup(group)}
-                className={`px-3 py-1.5 rounded-md text-xs transition-colors ${
-                  activeGroup === group
-                    ? "bg-accent text-accent-foreground"
-                    : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                key={sec.id}
+                onClick={() => setActiveSectionId(sec.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-sans transition-all ${
+                  activeSectionId === sec.id
+                    ? "bg-accent text-accent-foreground font-medium shadow-sm"
+                    : "text-muted-foreground hover:text-foreground hover:bg-secondary/40"
                 }`}
               >
-                {group}
+                {sec.name}
               </button>
             ))}
           </div>
 
-          {/* Color editors for active group */}
-          <div className="bg-card rounded-lg border border-border/60 p-5">
-            <h3 className="font-display text-lg text-foreground mb-4">
-              {activeGroup}
-            </h3>
-            <div className="space-y-1 divide-y divide-border/40">
-              {(
-                COLOR_GROUPS[
-                  activeGroup as keyof typeof COLOR_GROUPS
-                ] as readonly string[]
-              ).map((key) => (
-                <ColorEditor
-                  key={key}
-                  label={key}
-                  value={currentTheme[key as keyof ThemeColors]}
-                  onChange={(v) => setColor(key as keyof ThemeColors, v)}
+          {/* Active Component Color Card */}
+          <div className="bg-card rounded-2xl border border-border/70 p-6 space-y-4 shadow-sm">
+            <div className="border-b border-border/60 pb-3">
+              <h3 className="font-display text-2xl text-foreground">
+                {currentSection.name}
+              </h3>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {currentSection.description}
+              </p>
+            </div>
+
+            <div className="divide-y divide-border/30">
+              {currentSection.fields.map((field) => (
+                <ComponentColorField
+                  key={field.key}
+                  label={field.label}
+                  colorKey={field.key as keyof ThemeColors}
+                  value={
+                    currentTheme[field.key as keyof ThemeColors] ||
+                    DEFAULT_THEME[field.key as keyof ThemeColors] ||
+                    "#6B1A3A"
+                  }
+                  onChange={(val) =>
+                    setColor(field.key as keyof ThemeColors, val)
+                  }
                 />
               ))}
             </div>
           </div>
 
-          {/* Live preview */}
-          <div className="bg-card rounded-lg border border-border/60 p-5 space-y-4">
+          {/* Live Component Preview */}
+          <div className="bg-card rounded-2xl border border-border/70 p-6 space-y-4">
             <div className="flex items-center gap-2">
               <Eye size={18} className="text-accent" />
-              <h3 className="font-display text-lg text-foreground">
-                Live Preview
+              <h3 className="font-display text-xl text-foreground">
+                Live Storefront Preview
               </h3>
             </div>
+
             <div
-              className="rounded-lg border border-border/60 p-6 space-y-4"
-              style={{ background: currentTheme.background }}
+              className="rounded-xl border border-border/80 overflow-hidden shadow-lg p-6 space-y-6 transition-all"
+              style={{
+                backgroundColor: currentTheme["background"] || currentTheme["hero-bg"],
+                color: currentTheme["foreground"],
+              }}
             >
-              <h4
-                className="font-display text-2xl"
-                style={{ color: currentTheme.foreground }}
+              {/* Preview Navbar */}
+              <div
+                className="p-3 rounded-lg border flex items-center justify-between"
+                style={{
+                  backgroundColor: currentTheme["nav-bg"] || "transparent",
+                  borderColor: currentTheme["nav-border"] || "rgba(255,255,255,0.1)",
+                  color: currentTheme["nav-text"],
+                }}
               >
-                Amrit Silver
-              </h4>
-              <p
-                className="text-sm"
-                style={{ color: currentTheme["muted-foreground"] }}
+                <span className="font-display text-lg tracking-wider font-semibold">
+                  Amrit Silver
+                </span>
+                <div className="flex gap-4 text-xs">
+                  <span style={{ color: currentTheme["nav-text"] }}>Home</span>
+                  <span style={{ color: currentTheme["nav-hover"] || currentTheme["accent"] }}>
+                    Covers
+                  </span>
+                  <span style={{ color: currentTheme["nav-text"] }}>Cart</span>
+                </div>
+              </div>
+
+              {/* Preview Hero */}
+              <div
+                className="p-6 rounded-lg text-center space-y-3"
+                style={{
+                  backgroundColor: currentTheme["hero-bg"],
+                }}
               >
-                This is how your website text will look with the current theme.
-              </p>
-              <div className="flex gap-3">
-                <button
-                  className="px-4 py-2 rounded-md text-sm"
-                  style={{
-                    background: currentTheme.primary,
-                    color: currentTheme["primary-foreground"],
-                  }}
+                <h4
+                  className="font-display text-3xl md:text-4xl"
+                  style={{ color: currentTheme["hero-heading"] || currentTheme["foreground"] }}
                 >
-                  Primary Button
-                </button>
+                  Heirloom{" "}
+                  <span
+                    className="script inline-block text-4xl"
+                    style={{ color: currentTheme["hero-accent"] || currentTheme["accent"] }}
+                  >
+                    in silver.
+                  </span>
+                </h4>
+                <p
+                  className="text-xs max-w-sm mx-auto"
+                  style={{ color: currentTheme["hero-text"] || currentTheme["muted-foreground"] }}
+                >
+                  Handcrafted silver jewellery, idols and phone covers shaped by Indian silversmiths.
+                </p>
                 <button
-                  className="px-4 py-2 rounded-md text-sm"
+                  className="px-4 py-2 rounded-md text-xs font-medium uppercase tracking-wider shadow-sm"
                   style={{
-                    background: currentTheme.accent,
+                    backgroundColor: currentTheme["accent"],
                     color: currentTheme["accent-foreground"],
                   }}
                 >
-                  Accent Button
-                </button>
-                <button
-                  className="px-4 py-2 rounded-md text-sm border"
-                  style={{
-                    background: currentTheme.secondary,
-                    color: currentTheme["secondary-foreground"],
-                    borderColor: currentTheme.border,
-                  }}
-                >
-                  Secondary
+                  See all designs
                 </button>
               </div>
+
+              {/* Preview Marquee Ribbon */}
               <div
-                className="rounded-md p-4 border"
+                className="py-3 px-4 rounded-lg flex items-center justify-center gap-4 text-xs font-display tracking-widest uppercase overflow-hidden"
                 style={{
-                  background: currentTheme.card,
-                  borderColor: currentTheme.border,
+                  backgroundColor: currentTheme["marquee-bg"],
+                  color: currentTheme["marquee-text"],
                 }}
               >
-                <p
-                  className="text-sm font-medium"
-                  style={{ color: currentTheme["card-foreground"] }}
+                <span>Handcrafted</span>
+                <span style={{ color: currentTheme["marquee-dot"] || currentTheme["accent"] }}>•</span>
+                <span>925 Silver</span>
+                <span style={{ color: currentTheme["marquee-dot"] || currentTheme["accent"] }}>•</span>
+                <span>Heirloom</span>
+              </div>
+
+              {/* Preview Product Card */}
+              <div className="grid grid-cols-2 gap-4">
+                <div
+                  className="p-4 rounded-xl border space-y-2"
+                  style={{
+                    backgroundColor: currentTheme["card"],
+                    borderColor: currentTheme["border"],
+                  }}
                 >
-                  Card Component Preview
-                </p>
-                <p
-                  className="text-xs mt-1"
-                  style={{ color: currentTheme["muted-foreground"] }}
+                  <div
+                    className="h-24 rounded-lg flex items-center justify-center text-xs font-mono"
+                    style={{
+                      backgroundColor: currentTheme["catalog-card-bg"] || "#FFFFFF",
+                      color: "#333",
+                    }}
+                  >
+                    Product Image
+                  </div>
+                  <h5
+                    className="font-display text-base"
+                    style={{ color: currentTheme["catalog-title"] || currentTheme["foreground"] }}
+                  >
+                    Mahadev Trishul
+                  </h5>
+                  <p
+                    className="text-xs font-semibold"
+                    style={{ color: currentTheme["catalog-price"] || currentTheme["accent"] }}
+                  >
+                    ₹5,999
+                  </p>
+                </div>
+
+                <div
+                  className="p-4 rounded-xl border space-y-2"
+                  style={{
+                    backgroundColor: currentTheme["testimonials-bg"],
+                    borderColor: currentTheme["border"],
+                  }}
                 >
-                  This shows how cards will look with current colors.
-                </p>
+                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                    Testimonials
+                  </p>
+                  <p
+                    className="text-xs italic"
+                    style={{ color: currentTheme["testimonial-quote"] || currentTheme["foreground"] }}
+                  >
+                    "The silver cover Amrit made for my phone is incredible."
+                  </p>
+                  <p
+                    className="text-[10px] uppercase"
+                    style={{ color: currentTheme["testimonial-author"] || currentTheme["muted-foreground"] }}
+                  >
+                    — Ananya R., Jaipur
+                  </p>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* ─── Theme Presets Sidebar ──────────────────────────────── */}
+        {/* ─── Sidebar: Presets & Custom Themes ───────────────────────────── */}
         <div className="space-y-6">
-          {/* Premade themes */}
-          <div className="bg-card rounded-lg border border-border/60 p-5 space-y-4">
+          {/* Premade Presets */}
+          <div className="bg-card rounded-2xl border border-border/70 p-5 space-y-4 shadow-sm">
             <div className="flex items-center gap-2">
               <Sparkles size={18} className="text-accent" />
-              <h3 className="font-display text-lg text-foreground">
+              <h3 className="font-display text-xl text-foreground">
                 Premade Themes
               </h3>
             </div>
-            <div className="space-y-2">
+            <p className="text-xs text-muted-foreground">
+              Click any theme to style every component simultaneously:
+            </p>
+
+            <div className="space-y-2.5">
               {premadeThemes.map((theme) => (
                 <button
                   key={theme.id}
                   onClick={() => applyPreset(theme)}
-                  onMouseEnter={() => setPreviewPreset(theme.id)}
-                  onMouseLeave={() => setPreviewPreset(null)}
-                  className="w-full text-left rounded-md border border-border/60 p-3 hover:border-accent/40 transition-colors group"
+                  className="w-full text-left rounded-xl border border-border/60 p-3 hover:border-accent/60 transition-all hover:shadow-md group bg-background/50"
                 >
                   <div className="flex items-center gap-3">
-                    {/* Color dots */}
-                    <div className="flex -space-x-1">
+                    <div className="flex -space-x-1.5 shrink-0">
                       <div
-                        className="w-5 h-5 rounded-full border-2 border-card"
+                        className="w-5 h-5 rounded-full border-2 border-card shadow-sm"
                         style={{ backgroundColor: theme.colors.background }}
                       />
                       <div
-                        className="w-5 h-5 rounded-full border-2 border-card"
-                        style={{ backgroundColor: theme.colors.foreground }}
+                        className="w-5 h-5 rounded-full border-2 border-card shadow-sm"
+                        style={{ backgroundColor: theme.colors.accent }}
                       />
                       <div
-                        className="w-5 h-5 rounded-full border-2 border-card"
-                        style={{ backgroundColor: theme.colors.accent }}
+                        className="w-5 h-5 rounded-full border-2 border-card shadow-sm"
+                        style={{ backgroundColor: theme.colors.foreground }}
                       />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm text-foreground font-medium truncate">
+                      <p className="text-xs text-foreground font-medium truncate">
                         {theme.name}
                       </p>
-                      <p className="text-xs text-muted-foreground truncate">
+                      <p className="text-[11px] text-muted-foreground truncate">
                         {theme.description}
                       </p>
                     </div>
                     {theme.isDefault && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent/20 text-accent shrink-0">
+                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-accent/20 text-accent font-mono shrink-0">
                         DEFAULT
                       </span>
                     )}
@@ -375,65 +433,61 @@ function AdminTheme() {
             </div>
           </div>
 
-          {/* Custom themes */}
-          <div className="bg-card rounded-lg border border-border/60 p-5 space-y-4">
+          {/* Custom Saved Themes */}
+          <div className="bg-card rounded-2xl border border-border/70 p-5 space-y-4 shadow-sm">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg text-foreground">
-                Your Themes
-              </h3>
+              <div className="flex items-center gap-2">
+                <Layers size={18} className="text-accent" />
+                <h3 className="font-display text-xl text-foreground">
+                  Saved Themes
+                </h3>
+              </div>
               <button
                 onClick={() => setSaveModalOpen(true)}
-                className="p-1.5 rounded hover:bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors"
+                className="p-1 rounded text-muted-foreground hover:text-foreground"
                 title="Save current as new theme"
               >
                 <Plus size={16} />
               </button>
             </div>
+
             {customThemes.length === 0 ? (
               <p className="text-xs text-muted-foreground text-center py-4">
-                No custom themes yet. Click "Save as Theme" to create one.
+                No custom themes saved yet. Adjust any colors and click "Save as Theme".
               </p>
             ) : (
               <div className="space-y-2">
                 {customThemes.map((theme) => (
                   <div
                     key={theme.id}
-                    className="flex items-center gap-2 rounded-md border border-border/60 p-3"
+                    className="flex items-center gap-2 rounded-xl border border-border/60 p-3 bg-background/50"
                   >
                     <button
                       onClick={() => applyPreset(theme)}
                       className="flex-1 text-left min-w-0"
                     >
-                      <div className="flex items-center gap-3">
-                        <div className="flex -space-x-1">
+                      <div className="flex items-center gap-2.5">
+                        <div className="flex -space-x-1.5 shrink-0">
                           <div
                             className="w-4 h-4 rounded-full border-2 border-card"
-                            style={{
-                              backgroundColor: theme.colors.background,
-                            }}
+                            style={{ backgroundColor: theme.colors.background }}
                           />
                           <div
                             className="w-4 h-4 rounded-full border-2 border-card"
-                            style={{
-                              backgroundColor: theme.colors.accent,
-                            }}
+                            style={{ backgroundColor: theme.colors.accent }}
                           />
                         </div>
-                        <div className="min-w-0">
-                          <p className="text-sm text-foreground truncate">
-                            {theme.name}
-                          </p>
-                          <p className="text-xs text-muted-foreground truncate">
-                            {theme.description}
-                          </p>
-                        </div>
+                        <p className="text-xs text-foreground font-medium truncate">
+                          {theme.name}
+                        </p>
                       </div>
                     </button>
                     <button
                       onClick={() => deleteCustomTheme(theme.id)}
-                      className="p-1 rounded hover:bg-destructive/20 text-muted-foreground hover:text-destructive transition-colors shrink-0"
+                      className="p-1 text-muted-foreground hover:text-destructive"
+                      title="Delete"
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={13} />
                     </button>
                   </div>
                 ))}
@@ -441,76 +495,77 @@ function AdminTheme() {
             )}
           </div>
 
-          {/* Quick restore */}
+          {/* Quick One-Click Restore */}
           <button
             onClick={resetToDefault}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg border-2 border-dashed border-border/60 text-sm text-muted-foreground hover:text-foreground hover:border-accent/40 transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-border/70 text-xs text-muted-foreground hover:text-foreground hover:border-accent transition-all"
           >
-            <RotateCcw size={16} />
-            One-Click Restore to Production Theme
+            <RotateCcw size={14} />
+            One-Click Restore Default Theme
           </button>
         </div>
       </div>
 
       {/* ─── Save Theme Modal ─────────────────────────────────────────── */}
       {saveModalOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
           <div
             className="absolute inset-0 bg-black/60"
             onClick={() => setSaveModalOpen(false)}
           />
-          <div className="relative w-full max-w-sm bg-card rounded-lg border border-border/60 p-6 space-y-5">
+          <div className="relative w-full max-w-sm bg-card rounded-2xl border border-border/70 p-6 space-y-5 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="font-display text-xl text-foreground">
                 Save Current Theme
               </h3>
               <button
                 onClick={() => setSaveModalOpen(false)}
-                className="p-1 rounded hover:bg-secondary/50 text-muted-foreground"
+                className="p-1 rounded text-muted-foreground hover:text-foreground"
               >
                 <X size={18} />
               </button>
             </div>
             <div className="space-y-4">
               <div>
-                <label className="block text-xs uppercase tracking-[0.2em] text-muted-foreground mb-2">
+                <label className="block text-xs uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
                   Theme Name
                 </label>
                 <input
                   type="text"
                   value={themeName}
                   onChange={(e) => setThemeName(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-md bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring"
-                  placeholder="e.g. My Dark Blue Theme"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-accent"
+                  placeholder="e.g. Royal Emerald & Gold"
+                  autoFocus
                 />
               </div>
               <div>
-                <label className="block text-xs uppercase tracking-[0.2em] text-muted-foreground mb-2">
-                  Description (optional)
+                <label className="block text-xs uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+                  Description
                 </label>
                 <input
                   type="text"
                   value={themeDesc}
                   onChange={(e) => setThemeDesc(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-md bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring"
-                  placeholder="Short description..."
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-accent"
+                  placeholder="Brief note..."
                 />
               </div>
             </div>
-            <div className="flex justify-end gap-3">
+            <div className="flex justify-end gap-3 pt-2">
               <button
                 onClick={() => setSaveModalOpen(false)}
-                className="px-4 py-2 rounded-md text-sm border border-border/60 text-muted-foreground hover:text-foreground transition-colors"
+                className="px-4 py-2 rounded-lg text-xs border border-border text-muted-foreground hover:text-foreground"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSaveCustom}
                 disabled={!themeName.trim()}
-                className="flex items-center gap-2 px-5 py-2 rounded-md text-sm bg-accent text-accent-foreground hover:bg-accent/90 transition-colors disabled:opacity-50"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs bg-accent text-accent-foreground font-medium uppercase tracking-wider hover:bg-accent/90 disabled:opacity-50"
               >
-                <Check size={16} />
-                Save Theme
+                <Check size={14} />
+                Save Preset
               </button>
             </div>
           </div>
@@ -519,4 +574,3 @@ function AdminTheme() {
     </div>
   );
 }
-

@@ -12,6 +12,7 @@ import {
   Save,
   Image as ImageIcon,
   ChevronDown,
+  Upload,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/products")({
@@ -123,6 +124,38 @@ function AdminProducts() {
   const confirmDelete = (id: string) => {
     deleteProduct(id);
     setDeleteConfirm(null);
+  };
+
+  // Image Upload handler
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    Array.from(files).forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const dataUrl = event.target?.result as string;
+        if (dataUrl) {
+          setForm((prev) => {
+            const currentList = prev.imageUrls
+              ? prev.imageUrls.split(",").map((s) => s.trim()).filter(Boolean)
+              : [];
+            return {
+              ...prev,
+              imageUrls: [...currentList, dataUrl].join(", "),
+            };
+          });
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const removeImageAt = (index: number) => {
+    const currentList = form.imageUrls
+      ? form.imageUrls.split(",").map((s) => s.trim()).filter(Boolean)
+      : [];
+    const updated = currentList.filter((_, i) => i !== index);
+    setForm((prev) => ({ ...prev, imageUrls: updated.join(", ") }));
   };
 
   // Reset

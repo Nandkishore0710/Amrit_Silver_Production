@@ -33,11 +33,17 @@ function Products() {
   const filtered = active === "All" ? productList : productList.filter((p) => p.category === active);
 
   return (
-    <main className="overflow-x-hidden bg-background text-foreground">
+    <main
+      className="overflow-x-hidden text-foreground"
+      style={{ backgroundColor: "var(--catalog-bg, var(--background))" }}
+    >
       <ProductsNav />
       <ProductsHero />
       <section className="max-w-[1400px] mx-auto px-6 md:px-10 pb-28">
-        <div className="sticky top-16 z-30 -mx-6 md:-mx-10 px-6 md:px-10 py-5 bg-background/85 backdrop-blur-md border-b border-border/60 mb-12 md:mb-16">
+        <div
+          className="sticky top-16 z-30 -mx-6 md:-mx-10 px-6 md:px-10 py-5 backdrop-blur-md border-b border-border/60 mb-12 md:mb-16"
+          style={{ backgroundColor: "var(--nav-bg, rgba(107, 26, 58, 0.85))" }}
+        >
           <div className="flex gap-3 md:gap-6 overflow-x-auto no-scrollbar">
             {filters.map((f) => (
               <button
@@ -46,6 +52,10 @@ function Products() {
                 className={`shrink-0 text-[11px] md:text-xs uppercase tracking-[0.28em] pb-1 border-b transition-colors ${
                   active === f ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
+                style={{
+                  color: active === f ? "var(--catalog-filter-active, var(--foreground))" : "var(--catalog-filter-inactive, var(--muted-foreground))",
+                  borderColor: active === f ? "var(--catalog-filter-active, var(--foreground))" : "transparent",
+                }}
               >
                 {f}
               </button>
@@ -157,7 +167,11 @@ function ProductCard({ p, i }: { p: Product; i: number }) {
       <motion.div 
         whileHover={{ scale: 1.05, rotateY: 3, rotateX: 3 }}
         transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-white shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-white/60 backdrop-blur-md mb-5 after:content-[''] after:absolute after:inset-0 after:bg-gradient-to-tr after:from-white/0 after:to-white/40 after:opacity-0 group-hover:after:opacity-100 after:transition-opacity after:duration-700"
+        className="relative aspect-[4/5] overflow-hidden rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] border backdrop-blur-md mb-5 after:content-[''] after:absolute after:inset-0 after:bg-gradient-to-tr after:from-white/0 after:to-white/40 after:opacity-0 group-hover:after:opacity-100 after:transition-opacity after:duration-700"
+        style={{
+          backgroundColor: "var(--catalog-card-bg, #FFFFFF)",
+          borderColor: "var(--catalog-card-border, rgba(255, 255, 255, 0.6))",
+        }}
       >
         <motion.img
           src={p.img}
@@ -180,10 +194,18 @@ function ProductCard({ p, i }: { p: Product; i: number }) {
         </div>
       </motion.div>
       <div className="flex items-baseline justify-between gap-4 mb-2">
-        <h3 className="font-display text-2xl md:text-3xl leading-tight group-hover:text-gold-gradient transition-all">
+        <h3
+          className="font-display text-2xl md:text-3xl leading-tight group-hover:text-gold-gradient transition-all"
+          style={{ color: "var(--catalog-title, var(--foreground))" }}
+        >
           {p.name}
         </h3>
-        <span className="font-display text-lg shrink-0">{p.price}</span>
+        <span
+          className="font-display text-lg shrink-0"
+          style={{ color: "var(--catalog-price, var(--accent))" }}
+        >
+          {p.price}
+        </span>
       </div>
       <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.28em] text-muted-foreground">
         <span>{p.category}</span>
@@ -199,13 +221,13 @@ function CommissionCTA() {
   return (
     <section
       className="py-24 md:py-32 relative overflow-hidden"
-      style={{ backgroundColor: "var(--wine-dark)", color: "var(--ivory)" }}
+      style={{ backgroundColor: "var(--catalog-cta-bg, var(--wine-dark))", color: "var(--foreground)" }}
     >
       <div
         className="absolute inset-0 opacity-25"
         style={{ backgroundImage: `url(${craftImg})`, backgroundSize: "cover", backgroundPosition: "center" }}
       />
-      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, var(--wine-dark) / 0.5, var(--wine-dark) / 0.9)" }} />
+      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.3), rgba(0,0,0,0.8))" }} />
       <div className="max-w-[1400px] mx-auto px-6 md:px-10 relative">
         <p className="text-xs uppercase tracking-[0.4em] opacity-70 mb-6">— Bespoke</p>
         <h2 className="font-display text-5xl md:text-7xl leading-[0.95] mb-8 max-w-3xl">

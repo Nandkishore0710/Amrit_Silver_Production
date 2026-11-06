@@ -83,8 +83,8 @@
 
   --shadow-elegant: 0 30px 80px -30px oklch(0.15 0.08 5 / 0.6);
   --shadow-frame:   0 20px 60px -20px oklch(0.15 0.08 5 / 0.4);
-  --gradient-gold:  linear-gradient(135deg, oklch(0.82 0.09 82), oklch(0.66 0.13 70));
-  --gradient-cream: radial-gradient(ellipse at 50% 0%, oklch(0.44 0.12 5), oklch(0.37 0.13 5) 65%);
+  --gradient-gold:  linear-gradient(135deg, var(--gold-soft, #E6CA65), var(--gold, #D4AF37));
+  --gradient-cream: radial-gradient(ellipse at 50% 0%, var(--wine-light, var(--card, #8B294F)), var(--background, #6B1A3A) 65%);
 }
 
 .dark {
@@ -96,7 +96,8 @@
   * { border-color: var(--color-border); }
   html { scroll-behavior: smooth; }
   body {
-    background: var(--gradient-cream);
+    background-color: var(--background, #6B1A3A);
+    background-image: var(--body-bg, var(--gradient-cream));
     color: var(--color-foreground);
     font-family: var(--font-sans);
     font-weight: 300;

@@ -92,6 +92,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setCurrentTheme((prev) => {
       const next = { ...prev, [key]: value };
       saveTheme(next);
+      applyThemeToDOM(next);
       return next;
     });
   }, []);
@@ -100,11 +101,13 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     const next = { ...preset.colors };
     setCurrentTheme(next);
     saveTheme(next);
+    applyThemeToDOM(next);
   }, []);
 
   const resetToDefault = useCallback(() => {
     const next = resetTheme();
     setCurrentTheme(next);
+    applyThemeToDOM(next);
   }, []);
 
   const saveCurrentAsCustom = useCallback(

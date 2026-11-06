@@ -32,7 +32,10 @@ function CartPage() {
   const total = subtotal + shipping;
 
   return (
-    <main className="min-h-screen bg-background text-foreground overflow-x-hidden pt-24 pb-24">
+    <main
+      className="min-h-screen text-foreground overflow-x-hidden pt-24 pb-24"
+      style={{ backgroundColor: "var(--cart-bg, var(--background))" }}
+    >
       <div className="max-w-[1200px] mx-auto px-6 md:px-10">
         <div className="flex items-center justify-between mb-10">
           <Link
@@ -188,7 +191,11 @@ function CartPage() {
                     description: "Your order details are pre-filled. Just hit Send!",
                   });
                 }}
-                className="mt-8 w-full bg-foreground text-background py-4 px-6 uppercase tracking-[0.2em] text-xs hover:bg-foreground/90 transition-colors"
+                className="mt-8 w-full py-4 px-6 uppercase tracking-[0.2em] text-xs transition-colors shadow-sm font-medium"
+                style={{
+                  backgroundColor: "var(--cart-checkout-bg, var(--accent))",
+                  color: "var(--cart-checkout-text, var(--accent-foreground))",
+                }}
               >
                 Commission Now
               </button>
