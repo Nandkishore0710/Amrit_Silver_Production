@@ -70,10 +70,10 @@ function Nav() {
           <a href="#craft" className="hover:text-accent transition-colors">Craft</a>
           <a href="#contact" className="hover:text-accent transition-colors">Contact</a>
         </nav>
-        <a 
-          href="https://wa.me/message/C2OJJDR7K7CNB1" 
-          target="_blank" 
-          rel="noopener noreferrer" 
+        <a
+          href="https://wa.me/message/C2OJJDR7K7CNB1"
+          target="_blank"
+          rel="noopener noreferrer"
           className="text-xs uppercase tracking-[0.22em] border-b border-foreground pb-0.5 hover:border-accent hover:text-accent transition-colors inline-flex items-center gap-1.5"
         >
           <WhatsAppIcon className="w-3.5 h-3.5 fill-current" />
@@ -304,12 +304,12 @@ function Ethos() {
         heirloom · heirloom · heirloom
       </motion.div>
       <div className="w-full max-w-[1600px] mx-auto px-4 md:px-8 py-16 flex justify-center">
-        <img 
-          src={promiseGridImg} 
-          alt="Amrit Silver Ethos & Brand Grid" 
+        <img
+          src={promiseGridImg}
+          alt="Amrit Silver Ethos & Brand Grid"
           loading="lazy"
           decoding="async"
-          className="w-full h-auto object-cover rounded-3xl" 
+          className="w-full h-auto object-cover rounded-3xl"
         />
       </div>
       <motion.div style={{ x: x2 }} className="whitespace-nowrap font-display text-[18vw] leading-none text-foreground/[0.06] text-right">
@@ -331,7 +331,7 @@ function Testimonials() {
     { q: "Absolutely mesmerized by the intricate design of my new silver phone cover.", n: "Arjun P., Udaipur" },
   ];
   const line = [...items, ...items];
-  
+
   return (
     <section className="py-28 md:py-40 border-y border-border/60 overflow-hidden" style={{ backgroundColor: "var(--wine-dark)" }}>
       <div className="max-w-[1400px] mx-auto px-6 md:px-10 mb-16">
@@ -373,20 +373,20 @@ function Footer() {
               <span className="text-lg group-hover:text-accent transition-colors">hello@amritsilver.in</span>
               <ArrowUpRight className="w-4 h-4 ml-auto group-hover:rotate-45 transition-transform" />
             </a>
-            <a 
-              href="https://wa.me/message/C2OJJDR7K7CNB1" 
-              target="_blank" 
-              rel="noopener noreferrer" 
+            <a
+              href="https://wa.me/message/C2OJJDR7K7CNB1"
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center gap-3 group border-t border-border/60 pt-5"
             >
               <Phone className="w-4 h-4 text-gold" />
               <span className="text-lg group-hover:text-accent transition-colors">+91 78774 95326</span>
               <ArrowUpRight className="w-4 h-4 ml-auto group-hover:rotate-45 transition-transform" />
             </a>
-            <a 
-              href="https://www.instagram.com/amritsilver.in?igsh=Y3NlcTFqcGZqejNl&utm_source=qr" 
-              target="_blank" 
-              rel="noopener noreferrer" 
+            <a
+              href="https://www.instagram.com/amritsilver.in?igsh=Y3NlcTFqcGZqejNl&utm_source=qr"
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center gap-3 group border-t border-b border-border/60 py-5"
             >
               <Instagram className="w-4 h-4 text-gold" />
