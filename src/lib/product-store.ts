@@ -68,13 +68,22 @@ export function loadProducts(fallback: Product[] = staticProducts): Product[] {
     const stored = localStorage.getItem(PRODUCTS_KEY);
     if (stored) {
       const parsed = JSON.parse(stored) as Product[];
-      return parsed.map((p) => {
+      let updated = false;
+      const merged = parsed.map((p) => {
         const fallbackMatch = fallback.find((f) => f.id === p.id);
-        if (!p.originalPrice && fallbackMatch?.originalPrice) {
-          return { ...p, originalPrice: fallbackMatch.originalPrice };
+        if (!p.originalPrice || !p.originalPrice.trim()) {
+          updated = true;
+          return {
+            ...p,
+            originalPrice: fallbackMatch?.originalPrice || "₹7,999",
+          };
         }
         return p;
       });
+      if (updated) {
+        localStorage.setItem(PRODUCTS_KEY, JSON.stringify(merged));
+      }
+      return merged;
     }
   } catch {}
   return [...fallback];
@@ -92,6 +101,7 @@ export function getLiveProductById(id: string): Product | undefined {
 export function saveProducts(products: Product[]): void {
   if (typeof window === "undefined") return;
   localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
+  window.dispatchEvent(new CustomEvent("amrit-products-change", { detail: products }));
 }
 
 export function addProduct(products: Product[], product: Product): Product[] {

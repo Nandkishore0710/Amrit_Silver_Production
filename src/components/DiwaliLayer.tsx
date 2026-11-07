@@ -270,29 +270,32 @@ function ToranGarland() {
 export function DecorativeHeaderLanterns() {
   const lanterns = Array.from({ length: 32 });
   return (
-    <div className="fixed top-0 inset-x-0 h-5 flex justify-around pointer-events-none overflow-hidden z-[60] select-none">
+    <div className="fixed top-0 inset-x-0 h-8 flex justify-around pointer-events-none z-[60] select-none">
+      {/* Delicate golden wire along top edge */}
+      <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#FFD700]/70 to-transparent shadow-[0_1px_3px_rgba(255,215,0,0.4)]" />
+
       {lanterns.map((_, i) => (
         <div key={i} className="flex flex-col items-center">
           {/* Delicate hanging brass wire */}
           <div
-            className="w-[1px] bg-gradient-to-b from-[#FFD700]/70 to-[#FFA000]"
-            style={{ height: `${6 + (i % 3) * 3}px` }}
+            className="w-[1px] bg-gradient-to-b from-[#FFD700]/80 via-[#FFA000] to-transparent"
+            style={{ height: `${6 + (i % 4) * 3}px` }}
           />
 
           {/* Small Decorative Lantern (Kandil / Fairy Light Bulb) */}
           {i % 3 === 0 ? (
             <div
-              className="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-[#FFF275] via-[#FFD700] to-[#FF8F00] border border-[#FFD700] shadow-[0_0_8px_#FFD700] animate-pulse"
+              className="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-[#FFF275] via-[#FFD700] to-[#FF8F00] border border-[#FFD700] shadow-[0_0_10px_#FFD700] animate-pulse"
               style={{ animationDelay: `${(i % 5) * 0.3}s` }}
             />
           ) : i % 3 === 1 ? (
             <div
-              className="w-3 h-3 rounded-full bg-gradient-to-br from-[#FF9E80] via-[#FF5722] to-[#D84315] border border-[#FF7043] shadow-[0_0_8px_#FF5722] animate-pulse"
+              className="w-3 h-3 rounded-full bg-gradient-to-br from-[#FF9E80] via-[#FF5722] to-[#D84315] border border-[#FF7043] shadow-[0_0_9px_#FF5722] animate-pulse"
               style={{ animationDelay: `${(i % 5) * 0.35}s` }}
             />
           ) : (
             <div
-              className="w-2.5 h-3.5 rounded-t-full bg-gradient-to-b from-[#4CAF50] to-[#1B5E20] border border-[#81C784]/60 shadow-[0_0_7px_#4CAF50] animate-pulse"
+              className="w-2.5 h-3 rounded-t-full bg-gradient-to-b from-[#4CAF50] to-[#1B5E20] border border-[#81C784]/60 shadow-[0_0_8px_#4CAF50] animate-pulse"
               style={{ animationDelay: `${(i % 5) * 0.4}s` }}
             />
           )}
@@ -318,8 +321,6 @@ interface Particle {
 // ─── 9. Main Diwali Layer Component ─────────────────────────────────────────
 export function DiwaliLayer() {
   const [active, setActive] = useState(false);
-  const [sweetBoxOpen, setSweetBoxOpen] = useState(false);
-  const [litDiyasCount, setLitDiyasCount] = useState(2);
   const [scrollProgress, setScrollProgress] = useState(0);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -515,129 +516,6 @@ export function DiwaliLayer() {
 
       {/* ─── Decorative Small Lanterns Directly on Header ──────────────────── */}
       <DecorativeHeaderLanterns />
-
-      {/* ─── Interactive Diwali Sweets & Shagun Thaali Drawer / Modal ─────── */}
-      {sweetBoxOpen && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
-          <div
-            className="absolute inset-0 bg-black/75 backdrop-blur-sm"
-            onClick={() => setSweetBoxOpen(false)}
-          />
-          <div className="relative w-full max-w-lg bg-gradient-to-b from-[#4A0A1C] via-[#330713] to-[#1F040B] text-[#FFFBF2] rounded-3xl border border-[#FFB800]/60 shadow-[0_10px_50px_rgba(255,184,0,0.35)] overflow-hidden">
-            {/* Header with Toran */}
-            <div className="relative pt-6 pb-4 px-6 border-b border-[#FFB800]/30 text-center">
-              <ToranGarland />
-              <button
-                onClick={() => setSweetBoxOpen(false)}
-                className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-white/10 text-[#FFD700]/70 hover:text-[#FFD700] transition-colors"
-              >
-                <X size={18} />
-              </button>
-
-              <div className="flex justify-center items-center gap-2 mb-1">
-                <DiyaIcon className="w-6 h-6" />
-                <h3 className="font-display text-2xl md:text-3xl font-bold text-[#FFD700] tracking-wide">
-                  शुभ दीपावली उपहार
-                </h3>
-                <DiyaIcon className="w-6 h-6" />
-              </div>
-              <p className="text-xs text-[#FFFBF2]/80 uppercase tracking-[0.25em] font-light">
-                Shubh Deepawali Sweets & Pure Silver Shagun
-              </p>
-            </div>
-
-            {/* Thaali Content */}
-            <div className="p-6 space-y-6">
-              {/* Sweets Platter */}
-              <div className="bg-[#26050E]/80 rounded-2xl border border-[#FFB800]/30 p-5">
-                <div className="text-center mb-4">
-                  <span className="text-[10px] uppercase tracking-[0.3em] text-[#FFB800]">
-                    Auspicious Festive Offerings
-                  </span>
-                  <h4 className="font-display text-lg text-[#FFD700]">
-                    Amrit Silver Deepawali Mithai Thaali
-                  </h4>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  {/* Kaju Katli Card */}
-                  <div
-                    onClick={(e) => {
-                      const rect = e.currentTarget.getBoundingClientRect();
-                      burstFirecrackers(rect.x + rect.width / 2, rect.y, 45);
-                    }}
-                    className="p-4 rounded-xl bg-[#3E0613]/90 border border-[#FFB800]/40 flex flex-col items-center text-center cursor-pointer hover:border-[#FFD700] hover:scale-105 transition-all group"
-                  >
-                    <KajuKatliIcon className="w-12 h-12 mb-2 group-hover:scale-110 transition-transform" />
-                    <span className="font-display text-base font-semibold text-[#FFD700]">
-                      Kaju Katli
-                    </span>
-                    <span className="text-[10px] text-[#FFFBF2]/70 mt-1 leading-snug">
-                      Layered in Chandi ka Vark (Pure Silver Leaf)
-                    </span>
-                    <span className="text-[9px] text-[#FFB800] mt-2 font-mono uppercase">
-                      Click to Taste ✨
-                    </span>
-                  </div>
-
-                  {/* Motichoor Ladoo Card */}
-                  <div
-                    onClick={(e) => {
-                      const rect = e.currentTarget.getBoundingClientRect();
-                      burstFirecrackers(rect.x + rect.width / 2, rect.y, 45);
-                    }}
-                    className="p-4 rounded-xl bg-[#3E0613]/90 border border-[#FFB800]/40 flex flex-col items-center text-center cursor-pointer hover:border-[#FFD700] hover:scale-105 transition-all group"
-                  >
-                    <LadooIcon className="w-12 h-12 mb-2 group-hover:scale-110 transition-transform" />
-                    <span className="font-display text-base font-semibold text-[#FFD700]">
-                      Motichoor Ladoo
-                    </span>
-                    <span className="text-[10px] text-[#FFFBF2]/70 mt-1 leading-snug">
-                      Saffron Pearls with Cardamom & Pistachio
-                    </span>
-                    <span className="text-[9px] text-[#FFB800] mt-2 font-mono uppercase">
-                      Click to Taste ✨
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Dhanteras & Diwali Silver Significance */}
-              <div className="space-y-2 text-center px-2">
-                <p className="text-xs text-[#FFFBF2]/90 leading-relaxed font-light">
-                  In our family tradition, purchasing <strong>Pure 925 Sterling Silver</strong> on Dhanteras & Diwali invites the eternal blessings of Goddess Lakshmi & Lord Ganesha into your home.
-                </p>
-                <p className="text-[11px] text-[#FFB800]/90 italic font-display">
-                  "May your year be as pure, luminous, and timeless as silver."
-                </p>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                <button
-                  onClick={() => {
-                    burstFirecrackers(window.innerWidth / 2, window.innerHeight / 2, 60);
-                  }}
-                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#FFB800]/20 border border-[#FFB800]/60 text-[#FFD700] font-sans text-xs uppercase tracking-wider font-semibold hover:bg-[#FFB800]/30 transition-all active:scale-95"
-                >
-                  <SparklerIcon className="w-4 h-4" />
-                  Burst Firecrackers
-                </button>
-
-                <a
-                  href="https://wa.me/message/C2OJJDR7K7CNB1?text=Shubh%20Deepawali!%20I%20would%20like%20to%20enquire%20about%20Amrit%20Silver%20Diwali%20Heirlooms%20and%20Puja%20Coins."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-[#FFB800] to-[#FF8C00] text-[#330713] font-sans text-xs uppercase tracking-wider font-bold hover:from-[#FFD700] hover:to-[#FFA500] shadow-lg transition-all hover:scale-[1.02] active:scale-95"
-                >
-                  <span>Enquire Diwali Silver</span>
-                  <ChevronRight size={14} />
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }

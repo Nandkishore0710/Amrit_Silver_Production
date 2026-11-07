@@ -39,6 +39,13 @@ function toHexColor(colorStr: string): string {
   }
   if (typeof document !== "undefined") {
     try {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.fillStyle = trimmed;
+        const comp = ctx.fillStyle;
+        if (comp && comp.startsWith("#")) return comp;
+      }
       const el = document.createElement("div");
       el.style.color = trimmed;
       document.body.appendChild(el);
@@ -67,6 +74,11 @@ function ComponentColorField({
 }) {
   const [localText, setLocalText] = useState(value);
   const hexVal = toHexColor(value);
+
+  // Keep localText strictly in sync whenever theme or preset changes
+  useEffect(() => {
+    setLocalText(value);
+  }, [value]);
 
   const handlePick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const pickedHex = e.target.value;

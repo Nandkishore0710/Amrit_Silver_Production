@@ -568,41 +568,76 @@ function AdminProducts() {
               </div>
 
               {/* Dual Price: Discounted Selling Price & Original Cut Price */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs uppercase tracking-[0.2em] text-muted-foreground mb-2">
-                    Selling Price (Active)
+              <div className="p-4 rounded-xl bg-background/60 border border-border/80 space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs uppercase tracking-[0.2em] font-semibold text-foreground flex items-center gap-1.5">
+                    <Tag size={13} className="text-accent" />
+                    Festive Pricing & Discount
                   </label>
-                  <input
-                    type="text"
-                    value={form.price}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, price: e.target.value }))
-                    }
-                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring font-medium"
-                    placeholder="e.g. ₹5,999"
-                  />
-                  <span className="text-[10px] text-muted-foreground mt-1 block">
-                    Charged to customer
+                  <span className="text-[10px] text-accent font-medium px-2 py-0.5 rounded-full bg-accent/10 border border-accent/20">
+                    Dual Price Enabled
                   </span>
                 </div>
 
-                <div>
-                  <label className="block text-xs uppercase tracking-[0.2em] text-muted-foreground mb-2">
-                    Original Price / MRP (Cut)
-                  </label>
-                  <input
-                    type="text"
-                    value={form.originalPrice}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, originalPrice: e.target.value }))
-                    }
-                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring line-through text-muted-foreground"
-                    placeholder="e.g. ₹7,999 (optional)"
-                  />
-                  <span className="text-[10px] text-muted-foreground mt-1 block">
-                    Displayed with strikethrough cut
-                  </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-wider text-muted-foreground mb-1 font-medium">
+                      Selling Price (Discounted) <span className="text-destructive">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={form.price}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, price: e.target.value }))
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground text-sm font-semibold focus:outline-none focus:ring-1 focus:ring-accent"
+                      placeholder="e.g. ₹5,999"
+                      required
+                    />
+                    <span className="text-[10px] text-muted-foreground mt-1 block">
+                      Active price customer pays
+                    </span>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-wider text-muted-foreground mb-1 font-medium">
+                      Original Price / MRP (Cut)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.originalPrice}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, originalPrice: e.target.value }))
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-accent font-mono"
+                      placeholder="e.g. ₹7,999"
+                    />
+                    <span className="text-[10px] text-muted-foreground mt-1 block">
+                      Shown with strikethrough cut beside selling price
+                    </span>
+                  </div>
+                </div>
+
+                {/* Live Preview right inside modal */}
+                <div className="flex items-center gap-2 pt-2 border-t border-border/40 text-xs">
+                  <span className="text-muted-foreground text-[11px]">Storefront Preview:</span>
+                  {form.originalPrice && form.originalPrice.trim() !== "" ? (
+                    <div className="flex items-baseline gap-2">
+                      <span className="line-through text-muted-foreground/75 font-sans decoration-[#FFB800] decoration-[1.5px]">
+                        {form.originalPrice}
+                      </span>
+                      <span className="font-display font-semibold text-accent text-base">
+                        {form.price || "₹0"}
+                      </span>
+                      <span className="text-[10px] uppercase tracking-wider text-accent bg-accent/15 px-2 py-0.5 rounded-full font-medium">
+                        Cut price active
+                      </span>
+                    </div>
+                  ) : (
+                    <span className="font-display font-semibold text-accent text-base">
+                      {form.price || "₹0"}
+                    </span>
+                  )}
                 </div>
               </div>
 

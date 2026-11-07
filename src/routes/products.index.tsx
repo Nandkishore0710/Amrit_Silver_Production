@@ -287,14 +287,18 @@ function ProductCard({ p, i }: { p: Product; i: number }) {
         >
           {p.name}
         </h3>
-        <div className="flex items-baseline gap-2 shrink-0">
-          {p.originalPrice && (
-            <span className="line-through text-xs md:text-sm text-muted-foreground/60 font-sans">
+        <div className="flex items-baseline gap-2.5 shrink-0">
+          {p.originalPrice && p.originalPrice.trim() !== "" && (
+            <span
+              className="line-through text-xs md:text-sm font-sans tracking-tight opacity-75 decoration-[#FFB800] decoration-[1.5px]"
+              style={{ color: "var(--muted-foreground, #EDE7DF)" }}
+              title="Original Price / MRP"
+            >
               {p.originalPrice}
             </span>
           )}
           <span
-            className="font-display text-lg shrink-0 font-medium"
+            className="font-display text-lg md:text-xl shrink-0 font-semibold"
             style={{ color: "var(--catalog-price, var(--accent))" }}
           >
             {p.price}
