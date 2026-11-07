@@ -32,7 +32,7 @@ const deviceModels = [
   "Galaxy S25 Ultra",
 ];
 
-const angleLabels = ["Front", "Side", "Back", "Detail"];
+const angleLabels = ["Front", "Left", "Right", "Top"];
 
 function ProductDetails() {
   const product = Route.useLoaderData();

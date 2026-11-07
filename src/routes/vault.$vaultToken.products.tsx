@@ -9,6 +9,7 @@ import {
   Search,
   RotateCcw,
   X,
+  Check,
   Save,
   Image as ImageIcon,
   ChevronDown,
@@ -31,7 +32,10 @@ interface ProductForm {
   price: string;
   originalPrice: string;
   blurb: string;
-  imageUrls: string; // comma-separated URLs or base64
+  frontImage: string;
+  leftImage: string;
+  rightImage: string;
+  topImage: string;
 }
 
 const emptyForm: ProductForm = {
@@ -41,8 +45,42 @@ const emptyForm: ProductForm = {
   price: "₹5,999",
   originalPrice: "₹7,999",
   blurb: "",
-  imageUrls: "",
+  frontImage: "",
+  leftImage: "",
+  rightImage: "",
+  topImage: "",
 };
+
+const IMAGE_SLOTS = [
+  {
+    key: "frontImage" as const,
+    label: "1. Front View",
+    shortName: "Front View",
+    tag: "Cover / Showcase",
+    hint: "Main front cover seen in catalog & cards",
+  },
+  {
+    key: "leftImage" as const,
+    label: "2. Left View",
+    shortName: "Left View",
+    tag: "Left Edge Profile",
+    hint: "Left angle showing side bezel and depth",
+  },
+  {
+    key: "rightImage" as const,
+    label: "3. Right View",
+    shortName: "Right View",
+    tag: "Right Angle Profile",
+    hint: "Right perspective showing hand engravings",
+  },
+  {
+    key: "topImage" as const,
+    label: "4. Top View",
+    shortName: "Top View",
+    tag: "Top / Crest & Detail",
+    hint: "Top angle showing camera ring & crown detail",
+  },
+] as const;
 
 function AdminProducts() {
   const {
@@ -86,6 +124,10 @@ function AdminProducts() {
     setForm({
       ...emptyForm,
       category: categories[0] || "Deities",
+      frontImage: "",
+      leftImage: "",
+      rightImage: "",
+      topImage: "",
     });
     setEditingId(null);
     setShowInlineCat(false);
@@ -95,6 +137,7 @@ function AdminProducts() {
 
   // Open edit modal
   const openEdit = (p: Product) => {
+    const [front = "", left = "", right = "", top = ""] = p.images || [];
     setForm({
       name: p.name,
       device: p.device,
@@ -102,7 +145,10 @@ function AdminProducts() {
       price: p.price,
       originalPrice: p.originalPrice || "",
       blurb: p.blurb,
-      imageUrls: p.images.join(", "),
+      frontImage: front || p.img || "",
+      leftImage: left,
+      rightImage: right,
+      topImage: top,
     });
     setEditingId(p.id);
     setShowInlineCat(false);
@@ -112,10 +158,15 @@ function AdminProducts() {
 
   // Save Product
   const handleSave = () => {
-    const images = form.imageUrls
-      .split(",")
-      .map((u) => u.trim())
-      .filter(Boolean);
+    const rawImages = [
+      form.frontImage.trim(),
+      form.leftImage.trim(),
+      form.rightImage.trim(),
+      form.topImage.trim(),
+    ];
+    // Keep canonical order: 1st Front, 2nd Left, 3rd Right, 4th Top
+    const images = rawImages.filter(Boolean);
+    const coverImage = form.frontImage.trim() || images[0] || "";
 
     const productCategory = form.category.trim() || categories[0] || "Deities";
 
@@ -131,8 +182,8 @@ function AdminProducts() {
         category: productCategory as Category,
         price: form.price,
         originalPrice: form.originalPrice?.trim() || undefined,
-        img: images[0] || "",
-        images: images,
+        img: coverImage,
+        images: images.length > 0 ? images : [coverImage],
         blurb: form.blurb,
       });
     } else if (modalMode === "edit" && editingId) {
@@ -142,8 +193,8 @@ function AdminProducts() {
         category: productCategory as Category,
         price: form.price,
         originalPrice: form.originalPrice?.trim() || undefined,
-        img: images[0] || "",
-        images: images,
+        img: coverImage,
+        images: images.length > 0 ? images : [coverImage],
         blurb: form.blurb,
       });
     }
@@ -162,36 +213,49 @@ function AdminProducts() {
     setResetConfirm(false);
   };
 
-  // File upload handler
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Single Slot File upload handler
+  const handleSingleSlotUpload = (
+    key: "frontImage" | "leftImage" | "rightImage" | "topImage",
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const dataUrl = event.target?.result as string;
+      if (dataUrl) {
+        setForm((prev) => ({ ...prev, [key]: dataUrl }));
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
+  // Batch upload 4 angles at once (auto-assigns: 1st Front, 2nd Left, 3rd Right, 4th Top)
+  const handleBatchUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
-    Array.from(files).forEach((file) => {
+    const fileArray = Array.from(files).slice(0, 4);
+    const keys: Array<"frontImage" | "leftImage" | "rightImage" | "topImage"> = [
+      "frontImage",
+      "leftImage",
+      "rightImage",
+      "topImage",
+    ];
+
+    fileArray.forEach((file, index) => {
+      const targetKey = keys[index];
+      if (!targetKey) return;
       const reader = new FileReader();
       reader.onload = (event) => {
         const dataUrl = event.target?.result as string;
         if (dataUrl) {
-          setForm((prev) => {
-            const currentList = prev.imageUrls
-              ? prev.imageUrls.split(",").map((s) => s.trim()).filter(Boolean)
-              : [];
-            return {
-              ...prev,
-              imageUrls: [...currentList, dataUrl].join(", "),
-            };
-          });
+          setForm((prev) => ({ ...prev, [targetKey]: dataUrl }));
         }
       };
       reader.readAsDataURL(file);
     });
-  };
-
-  const removeImageAt = (index: number) => {
-    const currentList = form.imageUrls
-      ? form.imageUrls.split(",").map((s) => s.trim()).filter(Boolean)
-      : [];
-    const updated = currentList.filter((_, i) => i !== index);
-    setForm((prev) => ({ ...prev, imageUrls: updated.join(", ") }));
+    e.target.value = "";
   };
 
   // Add Category from modal
@@ -657,72 +721,148 @@ function AdminProducts() {
                 />
               </div>
 
-              {/* Image Upload & URLs */}
-              <div className="space-y-3">
-                <label className="block text-xs uppercase tracking-[0.2em] text-muted-foreground">
-                  Images (Upload or Paste URLs)
-                </label>
+              {/* ─── 4 Dedicated Angle Image Slots (Front, Left, Right, Top) ─── */}
+              <div className="space-y-4 pt-1">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/40 pb-2.5">
+                  <div>
+                    <label className="block text-xs uppercase tracking-[0.2em] text-foreground font-medium">
+                      Product Angles & Gallery (4 Dedicated Views)
+                    </label>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">
+                      Upload or paste URLs for Front, Left, Right, and Top views so every angle is clear.
+                    </p>
+                  </div>
 
-                {/* Upload Button */}
-                <label className="flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-border/70 hover:border-accent/70 rounded-xl cursor-pointer bg-background/50 transition-colors">
-                  <Upload size={16} className="text-accent" />
-                  <span className="text-xs text-foreground font-medium">
-                    Upload from Device (PNG, JPG)
-                  </span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onChange={handleFileUpload}
-                    className="hidden"
-                  />
-                </label>
-
-                {/* Direct URLs Textarea */}
-                <div>
-                  <textarea
-                    value={form.imageUrls}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, imageUrls: e.target.value }))
-                    }
-                    rows={2}
-                    className="w-full px-4 py-2 rounded-lg bg-background border border-border/60 text-foreground text-xs font-mono focus:outline-none focus:ring-1 focus:ring-ring resize-none"
-                    placeholder="https://images.unsplash.com/... or data:image/..."
-                  />
-                  <p className="text-[11px] text-muted-foreground mt-1">
-                    Multiple images can be separated by commas.
-                  </p>
+                  {/* Batch Upload All 4 Button */}
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-accent/40 bg-accent/10 hover:bg-accent/20 text-accent text-xs font-medium cursor-pointer transition-colors self-start sm:self-auto shrink-0 shadow-sm">
+                    <Upload size={13} />
+                    <span>Auto-Assign 4 Angles</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleBatchUpload}
+                      className="hidden"
+                    />
+                  </label>
                 </div>
 
-                {/* Thumbnail Previews */}
-                {form.imageUrls && (
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    {form.imageUrls
-                      .split(",")
-                      .map((u) => u.trim())
-                      .filter(Boolean)
-                      .map((imgUrl, idx) => (
-                        <div
-                          key={idx}
-                          className="relative w-14 h-14 rounded-lg border border-border/60 overflow-hidden group bg-background"
-                        >
-                          <img
-                            src={imgUrl}
-                            alt=""
-                            className="w-full h-full object-contain p-1"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => removeImageAt(idx)}
-                            className="absolute top-0.5 right-0.5 bg-black/80 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
-                            title="Remove image"
-                          >
-                            <X size={10} />
-                          </button>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {IMAGE_SLOTS.map((slot) => {
+                    const currentVal = form[slot.key];
+                    const hasImage = Boolean(currentVal && currentVal.trim());
+
+                    return (
+                      <div
+                        key={slot.key}
+                        className={`rounded-xl border p-3.5 space-y-3 transition-all ${
+                          hasImage
+                            ? "bg-background/80 border-accent/40 shadow-sm"
+                            : "bg-background/40 border-border/70 hover:border-border"
+                        }`}
+                      >
+                        {/* Slot Header */}
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-semibold text-foreground font-sans">
+                                {slot.label}
+                              </span>
+                              <span className="text-[10px] text-muted-foreground/80 font-mono">
+                                ({slot.tag})
+                              </span>
+                            </div>
+                            <p className="text-[10px] text-muted-foreground line-clamp-1">
+                              {slot.hint}
+                            </p>
+                          </div>
+
+                          {hasImage ? (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+                              <Check size={10} /> Ready
+                            </span>
+                          ) : slot.key === "frontImage" ? (
+                            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-accent/15 text-accent border border-accent/30 shrink-0">
+                              Cover
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-muted-foreground/60 font-mono shrink-0">
+                              Optional
+                            </span>
+                          )}
                         </div>
-                      ))}
-                  </div>
-                )}
+
+                        {/* Slot Preview or Drop-zone */}
+                        {hasImage ? (
+                          <div className="relative aspect-[4/3] rounded-lg border border-border/50 overflow-hidden bg-black/40 group flex items-center justify-center">
+                            <img
+                              src={currentVal}
+                              alt={slot.label}
+                              className="w-full h-full object-contain p-2 transition-transform group-hover:scale-105"
+                            />
+                            {/* Hover Actions */}
+                            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                              <label
+                                className="p-2 rounded-lg bg-accent text-accent-foreground cursor-pointer hover:bg-accent/90 transition-colors shadow"
+                                title="Replace this angle"
+                              >
+                                <Upload size={14} />
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  onChange={(e) => handleSingleSlotUpload(slot.key, e)}
+                                  className="hidden"
+                                />
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setForm((prev) => ({ ...prev, [slot.key]: "" }))
+                                }
+                                className="p-2 rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors shadow"
+                                title="Remove this angle"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <label className="flex flex-col items-center justify-center gap-1.5 aspect-[4/3] rounded-lg border-2 border-dashed border-border/70 hover:border-accent/70 bg-background/50 hover:bg-background/80 cursor-pointer transition-all p-3 text-center group">
+                            <Upload
+                              size={18}
+                              className="text-muted-foreground group-hover:text-accent transition-colors"
+                            />
+                            <span className="text-xs text-foreground font-medium group-hover:text-accent transition-colors">
+                              Upload {slot.shortName}
+                            </span>
+                            <span className="text-[10px] text-muted-foreground/70">
+                              PNG, JPG or WebP
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => handleSingleSlotUpload(slot.key, e)}
+                              className="hidden"
+                            />
+                          </label>
+                        )}
+
+                        {/* Direct URL input for this angle */}
+                        <div className="pt-0.5">
+                          <input
+                            type="text"
+                            value={currentVal}
+                            onChange={(e) =>
+                              setForm((prev) => ({ ...prev, [slot.key]: e.target.value }))
+                            }
+                            placeholder={`Paste ${slot.shortName} URL or data URI...`}
+                            className="w-full px-2.5 py-1.5 rounded-md bg-background border border-border/60 text-foreground text-[11px] font-mono focus:outline-none focus:ring-1 focus:ring-ring"
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
