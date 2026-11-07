@@ -321,7 +321,6 @@ interface Particle {
 // ─── 9. Main Diwali Layer Component ─────────────────────────────────────────
 export function DiwaliLayer() {
   const [active, setActive] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const particlesRef = useRef<Particle[]>([]);
@@ -486,26 +485,30 @@ export function DiwaliLayer() {
     };
   }, [active]);
 
-  // ─── 2. Elements occurring as user scrolls down ────────────────────────────
+  // ─── 2. Elements occurring as user scrolls down (Zero-lag throttled rAF) ─
   useEffect(() => {
     if (!active) return;
 
+    let ticking = false;
     const handleScroll = () => {
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      if (maxScroll <= 0) return;
-      const current = window.scrollY / maxScroll;
-      setScrollProgress(current);
-
-      // Trigger celebratory sparks at scroll milestones
-      const milestones = [0.22, 0.48, 0.72, 0.9];
-      milestones.forEach((m, idx) => {
-        if (current >= m && lastScrollMilestoneRef.current < idx) {
-          lastScrollMilestoneRef.current = idx;
-          // Alternate sides
-          const x = idx % 2 === 0 ? 80 : window.innerWidth - 80;
-          burstFirecrackers(x, window.innerHeight * 0.45, 32);
-        }
-      });
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+          if (maxScroll > 0) {
+            const current = window.scrollY / maxScroll;
+            const milestones = [0.22, 0.48, 0.72, 0.9];
+            milestones.forEach((m, idx) => {
+              if (current >= m && lastScrollMilestoneRef.current < idx) {
+                lastScrollMilestoneRef.current = idx;
+                const x = idx % 2 === 0 ? 80 : window.innerWidth - 80;
+                burstFirecrackers(x, window.innerHeight * 0.45, 32);
+              }
+            });
+          }
+          ticking = false;
+        });
+        ticking = true;
+      }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });

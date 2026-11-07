@@ -330,6 +330,7 @@ function CollectionRow({ c, i }: { c: (typeof collections)[number]; i: number })
               src={c.img}
               alt={c.name}
               loading="lazy"
+              decoding="async"
               width={1000}
               height={1200}
               className="w-full h-full object-contain mix-blend-multiply"
@@ -377,7 +378,7 @@ function Craft() {
       <div className="max-w-[1400px] mx-auto px-6 md:px-10 grid md:grid-cols-12 gap-12 items-center">
         <div className="md:col-span-6 relative">
           <motion.div style={{ y }} className="relative aspect-[4/5] overflow-hidden">
-            <img src={craftImg} alt="Silversmith at work" loading="lazy" width={1400} height={1600} className="w-full h-full object-cover" />
+            <img src={craftImg} alt="Silversmith at work" loading="lazy" decoding="async" width={1400} height={1600} className="w-full h-full object-cover" />
           </motion.div>
         </div>
         <div className="md:col-span-6">

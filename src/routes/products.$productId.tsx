@@ -158,6 +158,7 @@ function ProductDetails() {
                       src={img}
                       alt={angleLabels[i] ?? `Angle ${i + 1}`}
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-contain mix-blend-multiply"
                     />
                     <div className="absolute bottom-0 inset-x-0 text-[8px] uppercase tracking-[0.2em] text-center bg-background/70 backdrop-blur-sm py-0.5 text-foreground/80">

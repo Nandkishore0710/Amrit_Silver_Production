@@ -121,27 +121,14 @@ function AdminDashboard() {
           </p>
         </div>
 
-        {/* Live Users Pulsing Beacon & Vercel Insights Link */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-emerald-950/50 border border-emerald-500/40 text-emerald-300 text-xs font-mono shadow-sm">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
-            </span>
-            <span className="font-bold text-sm text-emerald-200">{summary.liveNow}</span>
-            <span className="text-emerald-400/90 font-sans tracking-wide">Live on Site</span>
-          </div>
-
-          <a
-            href="https://vercel.com/analytics"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-background border border-border/70 text-xs text-muted-foreground hover:text-foreground hover:border-accent/60 transition-colors"
-            title="Open Vercel Web Analytics Live Edge Dashboard"
-          >
-            <span>Vercel Edge Feed</span>
-            <ArrowRight size={13} className="-rotate-45" />
-          </a>
+        {/* Live Users Pulsing Beacon */}
+        <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-emerald-950/50 border border-emerald-500/40 text-emerald-300 text-xs font-mono shadow-sm">
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+          </span>
+          <span className="font-bold text-sm text-emerald-200">{summary.liveNow}</span>
+          <span className="text-emerald-400/90 font-sans tracking-wide">Live on Site</span>
         </div>
       </div>
 

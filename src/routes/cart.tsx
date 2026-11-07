@@ -86,6 +86,8 @@ function CartPage() {
                       <img
                         src={it.img}
                         alt={it.name}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover mix-blend-multiply"
                       />
                     </Link>
