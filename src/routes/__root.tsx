@@ -118,8 +118,9 @@ function RootShell({ children }: { children: ReactNode }) {
             __html: `(function(){try{var t=localStorage.getItem("amrit-admin-theme-v3");if(t){var c=JSON.parse(t);var r=document.documentElement;for(var k in c){if(c[k])r.style.setProperty("--"+k,c[k]);}}}catch(e){}})();`,
           }}
         />
-        {/* Vercel Official Web Analytics & Real-Time Performance Beacon */}
+        {/* Vercel Official Web Analytics & Real-Time Speed Insights */}
         <script defer src="/_vercel/insights/script.js" />
+        <script defer src="/_vercel/speed-insights/script.js" />
         <HeadContent />
       </head>
       <body>

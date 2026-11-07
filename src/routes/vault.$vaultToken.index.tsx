@@ -286,7 +286,7 @@ function AdminDashboard() {
         </div>
 
         {/* Selected Day Stats Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="p-4 rounded-xl bg-background/60 border border-border/60">
             <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-muted-foreground mb-1">
               <span>Visitors</span>
@@ -318,17 +318,6 @@ function AdminDashboard() {
               {selectedDayMetrics.enquiries}
             </p>
             <span className="text-[10px] text-muted-foreground">WhatsApp leads initiated</span>
-          </div>
-
-          <div className="p-4 rounded-xl bg-background/60 border border-border/60">
-            <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-muted-foreground mb-1">
-              <span>Top Category</span>
-              <Layers size={14} className="text-gold" />
-            </div>
-            <p className="font-display text-lg font-bold text-gold truncate">
-              {selectedDayMetrics.topCategory}
-            </p>
-            <span className="text-[10px] text-muted-foreground">Highest shopper engagement</span>
           </div>
         </div>
 
@@ -461,3 +450,4 @@ function AdminDashboard() {
     </div>
   );
 }
+
