@@ -88,6 +88,8 @@ function getPersistentDeviceId(): string {
 }
 
 let serverReportedLiveCount = 1;
+let serverReportedTotalVisitors = 0;
+let serverReportedTodayVisitors = 0;
 
 export function getServerReportedLiveCount(): number {
   return serverReportedLiveCount;
@@ -126,8 +128,20 @@ export function updateHeartbeat(): void {
     .then((res) => res.json())
     .then((data) => {
       if (data && typeof data.liveCount === "number") {
+        let changed = false;
         if (data.liveCount !== serverReportedLiveCount) {
           serverReportedLiveCount = data.liveCount;
+          changed = true;
+        }
+        if (typeof data.totalVisitors === "number" && data.totalVisitors > serverReportedTotalVisitors) {
+          serverReportedTotalVisitors = data.totalVisitors;
+          changed = true;
+        }
+        if (typeof data.todayVisitors === "number" && data.todayVisitors > serverReportedTodayVisitors) {
+          serverReportedTodayVisitors = data.todayVisitors;
+          changed = true;
+        }
+        if (changed) {
           window.dispatchEvent(new CustomEvent("amrit-analytics-change"));
         }
       }
@@ -310,13 +324,52 @@ export function getAnalyticsSummary(data: AnalyticsData = loadAnalytics()) {
     }
   }
 
+  const liveNow = getLiveUsersCount();
+
+  // A site can never have fewer total, week, or month visitors than the number of active users browsing right now!
+  const effectiveTodayVisitors = Math.max(
+    todayStats.visitors,
+    serverReportedTodayVisitors,
+    liveNow
+  );
+
+  const effectiveTotalVisitors = Math.max(
+    data.allTimeVisitors,
+    effectiveTodayVisitors,
+    serverReportedTotalVisitors,
+    liveNow
+  );
+
+  const effectiveWeekVisitors = Math.max(weekVisitors, effectiveTodayVisitors, liveNow);
+  const effectiveMonthVisitors = Math.max(monthVisitors, effectiveTodayVisitors, liveNow);
+
+  // Sync back to local store if server/live presence has higher authentic counts
+  if (todayStats.visitors < effectiveTodayVisitors || data.allTimeVisitors < effectiveTotalVisitors) {
+    if (!data.history[todayKey]) {
+      data.history[todayKey] = {
+        date: todayKey,
+        visitors: effectiveTodayVisitors,
+        pageViews: Math.max(todayStats.pageViews, liveNow),
+        enquiries: todayStats.enquiries,
+        topCategory: todayStats.topCategory || "General",
+        categoryViews: todayStats.categoryViews || {},
+      };
+    } else {
+      data.history[todayKey].visitors = effectiveTodayVisitors;
+    }
+    data.allTimeVisitors = effectiveTotalVisitors;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch {}
+  }
+
   return {
-    liveNow: getLiveUsersCount(),
-    totalVisitors: Math.max(data.allTimeVisitors, todayStats.visitors),
-    totalPageViews: data.allTimePageViews,
-    weekVisitors,
-    monthVisitors,
-    todayVisitors: todayStats.visitors,
+    liveNow,
+    totalVisitors: effectiveTotalVisitors,
+    totalPageViews: Math.max(data.allTimePageViews, todayStats.pageViews),
+    weekVisitors: effectiveWeekVisitors,
+    monthVisitors: effectiveMonthVisitors,
+    todayVisitors: effectiveTodayVisitors,
     todayPageViews: todayStats.pageViews,
     todayEnquiries: todayStats.enquiries,
     todayStats,
@@ -324,16 +377,26 @@ export function getAnalyticsSummary(data: AnalyticsData = loadAnalytics()) {
 }
 
 export function getMetricsForDate(dateStr: string, data: AnalyticsData = loadAnalytics()): DayMetrics {
-  return (
-    data.history[dateStr] || {
-      date: dateStr,
-      visitors: 0,
-      pageViews: 0,
-      enquiries: 0,
-      topCategory: "No activity",
-      categoryViews: {},
-    }
-  );
+  const isToday = dateStr === formatDateKey();
+  const raw = data.history[dateStr] || {
+    date: dateStr,
+    visitors: 0,
+    pageViews: 0,
+    enquiries: 0,
+    topCategory: "No activity",
+    categoryViews: {},
+  };
+
+  if (isToday) {
+    const liveNow = getLiveUsersCount();
+    const effectiveVisitors = Math.max(raw.visitors, serverReportedTodayVisitors, liveNow);
+    return {
+      ...raw,
+      visitors: effectiveVisitors,
+    };
+  }
+
+  return raw;
 }
 
 export function getRecentDaysTrend(days = 14, data: AnalyticsData = loadAnalytics()): DayMetrics[] {

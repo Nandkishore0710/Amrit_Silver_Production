@@ -102,19 +102,31 @@ export default {
 
       if (request.method === "POST") {
         try {
-          const body = await request.json().catch(() => ({}));
+          const body = (await request.json().catch(() => ({}))) as { id?: string; action?: string };
           const id = body?.id || request.headers.get("x-forwarded-for") || `ip_${Math.random().toString(36).substring(2, 8)}`;
           
           if (body?.action === "leave") {
             activePresenceSessions.delete(id);
           } else {
             activePresenceSessions.set(id, now);
+
+            // Server-side unique visitor tracking across all devices
+            const today = getTodayString();
+            if (serverAnalytics.todayKey !== today) {
+              serverAnalytics.todayKey = today;
+              serverAnalytics.todayVisitors.clear();
+            }
+            serverAnalytics.uniqueVisitors.add(id);
+            serverAnalytics.todayVisitors.add(id);
           }
         } catch {}
       }
 
       const liveCount = getCleanLiveSessionsCount();
-      return new Response(JSON.stringify({ liveCount, timestamp: now }), {
+      const totalVisitors = Math.max(serverAnalytics.uniqueVisitors.size, liveCount);
+      const todayVisitors = Math.max(serverAnalytics.todayVisitors.size, liveCount);
+
+      return new Response(JSON.stringify({ liveCount, totalVisitors, todayVisitors, timestamp: now }), {
         headers: corsHeaders,
       });
     }
