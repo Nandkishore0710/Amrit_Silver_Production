@@ -234,30 +234,33 @@ export const DEFAULT_THEME: ThemeColors = buildFullPalette({
   collectionCardBg: "#FFFFFF",
 });
 
+// ─── Live Festive Theme (Shubh Deepawali - Auspicious Ruby Vermillion & 24K Gold) ──
+export const FESTIVE_DIWALI_THEME: ThemeColors = buildFullPalette({
+  bg: "#3E0613",
+  bgDark: "#26030B",
+  card: "#580A1F",
+  fg: "#FFFBF2",
+  fgMuted: "#FDE68A",
+  accent: "#FFB800",
+  accentSoft: "#FDE047",
+  border: "rgba(255, 184, 0, 0.28)",
+  collectionCardBg: "#FFFFFF",
+});
+
 // ─── Premade Theme Presets ───────────────────────────────────────────────────
 export const PREMADE_THEMES: ThemePreset[] = [
-  {
-    id: "amrit-wine",
-    name: "Amrit Wine (Default)",
-    description: "The original deep wine & royal gold heirloom palette.",
-    colors: { ...DEFAULT_THEME },
-    isDefault: true,
-  },
   {
     id: "diwali-festive",
     name: "Shubh Deepawali (Festive Ruby & 24K Gold)",
     description: "Auspicious deep ruby vermillion with shimmering 24K festive gold and warm diya flame glow.",
-    colors: buildFullPalette({
-      bg: "#3E0613",
-      bgDark: "#26030B",
-      card: "#580A1F",
-      fg: "#FFFBF2",
-      fgMuted: "#FDE68A",
-      accent: "#FFB800",
-      accentSoft: "#FDE047",
-      border: "rgba(255, 184, 0, 0.28)",
-      collectionCardBg: "#FFFFFF",
-    }),
+    colors: { ...FESTIVE_DIWALI_THEME },
+    isDefault: true,
+  },
+  {
+    id: "amrit-wine",
+    name: "Amrit Wine (Classic)",
+    description: "The original deep wine & royal gold heirloom palette.",
+    colors: { ...DEFAULT_THEME },
   },
   {
     id: "midnight-sapphire",
@@ -474,28 +477,63 @@ const THEME_KEY = "amrit-admin-theme-v3";
 const CUSTOM_THEMES_KEY = "amrit-admin-custom-themes-v3";
 
 export function loadTheme(): ThemeColors {
-  if (typeof window === "undefined") return { ...DEFAULT_THEME };
+  if (typeof window === "undefined") return { ...FESTIVE_DIWALI_THEME };
   try {
     const stored = localStorage.getItem(THEME_KEY);
     if (stored) {
       const parsed = JSON.parse(stored);
-      return { ...DEFAULT_THEME, ...parsed };
+      return { ...FESTIVE_DIWALI_THEME, ...parsed };
     }
   } catch {}
-  return { ...DEFAULT_THEME };
+  return { ...FESTIVE_DIWALI_THEME };
 }
 
 export function saveTheme(colors: ThemeColors): void {
   if (typeof window === "undefined") return;
   localStorage.setItem(THEME_KEY, JSON.stringify(colors));
   window.dispatchEvent(new CustomEvent("amrit-theme-change", { detail: colors }));
+
+  // Global cross-device broadcast to /api/config
+  fetch("/api/config", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ theme: colors }),
+  }).catch(() => {});
 }
 
 export function resetTheme(): ThemeColors {
-  if (typeof window === "undefined") return { ...DEFAULT_THEME };
-  localStorage.removeItem(THEME_KEY);
-  window.dispatchEvent(new CustomEvent("amrit-theme-change", { detail: DEFAULT_THEME }));
-  return { ...DEFAULT_THEME };
+  if (typeof window === "undefined") return { ...FESTIVE_DIWALI_THEME };
+  localStorage.setItem(THEME_KEY, JSON.stringify(FESTIVE_DIWALI_THEME));
+  window.dispatchEvent(new CustomEvent("amrit-theme-change", { detail: FESTIVE_DIWALI_THEME }));
+
+  fetch("/api/config", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ theme: FESTIVE_DIWALI_THEME }),
+  }).catch(() => {});
+
+  return { ...FESTIVE_DIWALI_THEME };
+}
+
+export async function syncThemeWithServer(): Promise<ThemeColors | null> {
+  if (typeof window === "undefined") return null;
+  try {
+    const res = await fetch("/api/config", { cache: "no-store" });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { theme?: Record<string, string> };
+    if (data?.theme && typeof data.theme === "object") {
+      const merged: ThemeColors = { ...FESTIVE_DIWALI_THEME, ...data.theme };
+      const current = localStorage.getItem(THEME_KEY);
+      const stringified = JSON.stringify(merged);
+      if (current !== stringified) {
+        localStorage.setItem(THEME_KEY, stringified);
+        applyThemeToDOM(merged);
+        window.dispatchEvent(new CustomEvent("amrit-theme-change", { detail: merged }));
+      }
+      return merged;
+    }
+  } catch {}
+  return null;
 }
 
 export function applyThemeToDOM(colors: ThemeColors): void {

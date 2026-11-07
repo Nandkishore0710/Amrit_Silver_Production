@@ -48,6 +48,13 @@ function isH3SwallowedErrorBody(body: string): boolean {
 // Keeps phones, laptops, and tablets synchronized worldwide across all active devices
 const activePresenceSessions = new Map<string, number>();
 
+// Global Server-Side Configuration Store (Syncs active theme & festive mode across all devices)
+const globalServerConfig = {
+  theme: null as null | Record<string, string>,
+  diwaliActive: true,
+  lastUpdated: Date.now(),
+};
+
 // Server-side persistent counters across all connected devices
 const serverAnalytics = {
   allTimeVisitors: 0,
@@ -108,6 +115,41 @@ export default {
 
       const liveCount = getCleanLiveSessionsCount();
       return new Response(JSON.stringify({ liveCount, timestamp: now }), {
+        headers: corsHeaders,
+      });
+    }
+
+    // 2. Global Cross-Device Config & Theme API (Syncs themes & festive mode across all phones, tablets & laptops)
+    if (url.pathname === "/api/config") {
+      const corsHeaders = {
+        "content-type": "application/json",
+        "cache-control": "no-store, no-cache, must-revalidate",
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "GET, POST, OPTIONS",
+        "access-control-allow-headers": "Content-Type",
+      };
+
+      if (request.method === "OPTIONS") {
+        return new Response(null, { headers: corsHeaders });
+      }
+
+      if (request.method === "POST") {
+        try {
+          const body = (await request.json().catch(() => ({}))) as {
+            theme?: Record<string, string>;
+            diwaliActive?: boolean;
+          };
+          if (body?.theme && typeof body.theme === "object") {
+            globalServerConfig.theme = body.theme;
+          }
+          if (typeof body?.diwaliActive === "boolean") {
+            globalServerConfig.diwaliActive = body.diwaliActive;
+          }
+          globalServerConfig.lastUpdated = Date.now();
+        } catch {}
+      }
+
+      return new Response(JSON.stringify(globalServerConfig), {
         headers: corsHeaders,
       });
     }

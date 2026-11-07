@@ -115,7 +115,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("amrit-admin-theme-v3");if(t){var c=JSON.parse(t);var r=document.documentElement;for(var k in c){if(c[k])r.style.setProperty("--"+k,c[k]);}}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem("amrit-admin-theme-v3");var c=t?JSON.parse(t):{"background":"#3E0613","foreground":"#FFFBF2","body-bg":"#3E0613","card":"#580A1F","card-foreground":"#FFFBF2","primary":"#FFFBF2","primary-foreground":"#26030B","secondary":"#580A1F","secondary-foreground":"#FFFBF2","accent":"#FFB800","accent-foreground":"#26030B","muted":"#580A1F","muted-foreground":"#FDE68A","border":"rgba(255, 184, 0, 0.28)","gold":"#FFB800","gold-soft":"#FDE047","silver":"#C0C0C0","wine":"#3E0613","wine-dark":"#26030B","wine-light":"#580A1F","nav-bg":"#3E0613","nav-text":"#FFFBF2","nav-hover":"#FFB800","nav-border":"rgba(255, 184, 0, 0.28)","hero-bg":"#3E0613","hero-heading":"#FFFBF2","hero-accent":"#FFB800","hero-text":"#FDE68A","hero-cta":"#FFFBF2","marquee-bg":"#26030B","marquee-text":"#FFFBF2","marquee-dot":"#FFB800","collections-bg":"#3E0613","collections-heading":"#FFFBF2","collection-card-bg":"#FFFFFF","collection-card-title":"#FFFBF2","collection-card-text":"#FDE68A","collection-link":"#FFFBF2","craft-bg":"#26030B","craft-heading":"#FFFBF2","craft-text":"#FDE68A","craft-stat":"#FFB800","ethos-bg":"#3E0613","ethos-watermark":"rgba(255, 255, 255, 0.06)","testimonials-bg":"#26030B","testimonial-quote":"#FFFBF2","testimonial-author":"#FDE68A","footer-bg":"#3E0613","footer-heading":"#FFFBF2","footer-accent":"#FFB800","footer-link":"#FFB800","footer-copy":"#FDE68A","catalog-bg":"#3E0613","catalog-title":"#FFFBF2","catalog-price":"#FFB800","catalog-card-bg":"#FFFFFF","catalog-card-border":"rgba(255, 184, 0, 0.28)","catalog-filter-active":"#FFFBF2","catalog-filter-inactive":"#FDE68A","catalog-cta-bg":"#26030B","detail-bg":"#3E0613","detail-title":"#FFFBF2","detail-price":"#FFB800","detail-selector-bg":"#580A1F","detail-selector-text":"#FFFBF2","detail-btn-bg":"#FFFBF2","detail-btn-text":"#26030B","cart-bg":"#3E0613","cart-card-bg":"#580A1F","cart-checkout-bg":"#FFB800","cart-checkout-text":"#26030B"};if(c){var r=document.documentElement;for(var k in c){if(c[k])r.style.setProperty("--"+k,c[k]);}}}catch(e){}})();`,
           }}
         />
         {/* Vercel Official Web Analytics & Real-Time Speed Insights */}
@@ -133,8 +133,9 @@ function RootShell({ children }: { children: ReactNode }) {
 
 import { Toaster, toast } from "sonner";
 import { CartProvider } from "@/lib/cart";
-import { loadTheme, applyThemeToDOM } from "@/lib/theme-store";
+import { loadTheme, applyThemeToDOM, syncThemeWithServer } from "@/lib/theme-store";
 import { DiwaliLayer } from "@/components/DiwaliLayer";
+import { syncDiwaliWithServer } from "@/lib/festive-store";
 import { armSecretAdminShortcut } from "@/lib/admin-auth";
 import { recordPageView, updateHeartbeat, removeHeartbeat } from "@/lib/analytics-store";
 
@@ -159,6 +160,14 @@ function RootComponent() {
 
       syncTheme();
 
+      // Pull latest active theme and festive mode from server (instant cross-device sync)
+      syncThemeWithServer();
+      syncDiwaliWithServer();
+      const configSyncInterval = setInterval(() => {
+        syncThemeWithServer();
+        syncDiwaliWithServer();
+      }, 8000);
+
       // Listen for live theme changes from other tabs or admin panel
       window.addEventListener("amrit-theme-change", syncTheme);
       window.addEventListener("storage", syncTheme);
@@ -177,6 +186,7 @@ function RootComponent() {
 
       return () => {
         clearInterval(heartbeatInterval);
+        clearInterval(configSyncInterval);
         removeHeartbeat();
         window.removeEventListener("beforeunload", handleUnload);
         window.removeEventListener("keydown", handleKeyDown);
