@@ -23,7 +23,7 @@ import {
   Phone,
 } from "lucide-react";
 
-export const Route = createFileRoute("/amrit-vault-925-atelier-k7x9p2q/theme")({
+export const Route = createFileRoute("/vault/$vaultToken/theme")({
   component: AdminTheme,
 });
 

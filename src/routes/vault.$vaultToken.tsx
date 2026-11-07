@@ -13,30 +13,54 @@ import {
   ShieldAlert,
   Eye,
   EyeOff,
-  Activity,
+  Copy,
+  Check,
 } from "lucide-react";
 import { useState, useEffect } from "react";
+import { toast } from "sonner";
 import {
-  SECRET_ADMIN_PATH,
+  isValidVaultToken,
   isAuthenticated,
   setAuthenticated,
   verifyPassword,
   changeAdminPassword,
   getLockoutRemainingSeconds,
-  isLockedOut,
 } from "@/lib/admin-auth";
 
-export const Route = createFileRoute("/amrit-vault-925-atelier-k7x9p2q")({
-  component: AdminLayout,
+export const Route = createFileRoute("/vault/$vaultToken")({
+  component: VaultLayoutRoute,
 });
 
-const navItems = [
-  { to: SECRET_ADMIN_PATH, label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { to: `${SECRET_ADMIN_PATH}/products`, label: "Products", icon: Package },
-  { to: `${SECRET_ADMIN_PATH}/theme`, label: "Theme", icon: Palette },
-];
+function VaultLayoutRoute() {
+  const { vaultToken } = Route.useParams();
 
-function AdminLayout() {
+  // Stealth 404: If the 800-char token is invalid or missing, render identical 404
+  if (!isValidVaultToken(vaultToken)) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-center">
+        <div className="w-full max-w-md space-y-4">
+          <h1 className="font-display text-7xl text-foreground font-semibold">404</h1>
+          <h2 className="font-display text-2xl text-foreground">Page Not Found</h2>
+          <p className="text-muted-foreground text-xs leading-relaxed max-w-xs mx-auto">
+            The requested boutique resource could not be found or has been relocated.
+          </p>
+          <div className="pt-4">
+            <a
+              href="/"
+              className="inline-flex items-center px-6 py-2.5 rounded-full border border-border text-xs uppercase tracking-[0.25em] text-foreground hover:bg-foreground hover:text-background transition-all"
+            >
+              Return to Atelier
+            </a>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return <AdminLayout vaultToken={vaultToken} />;
+}
+
+function AdminLayout({ vaultToken }: { vaultToken: string }) {
   const [authenticated, setAuthState] = useState<boolean>(false);
   const [checkingAuth, setCheckingAuth] = useState<boolean>(true);
   const [password, setPassword] = useState("");
@@ -47,6 +71,7 @@ function AdminLayout() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [changePwdOpen, setChangePwdOpen] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   // Change password modal states
   const [currPwd, setCurrPwd] = useState("");
@@ -56,6 +81,13 @@ function AdminLayout() {
   // Reactive current location
   const location = useLocation();
   const currentPath = location.pathname;
+
+  const basePath = `/vault/${vaultToken}`;
+  const navItems = [
+    { to: basePath, label: "Dashboard", icon: LayoutDashboard, exact: true },
+    { to: `${basePath}/products`, label: "Products", icon: Package },
+    { to: `${basePath}/theme`, label: "Theme", icon: Palette },
+  ];
 
   useEffect(() => {
     setAuthState(isAuthenticated());
@@ -76,6 +108,14 @@ function AdminLayout() {
     }, 1000);
     return () => clearInterval(interval);
   }, [lockoutSeconds]);
+
+  const handleCopySecretLink = () => {
+    if (typeof window === "undefined") return;
+    navigator.clipboard.writeText(window.location.href);
+    setCopiedLink(true);
+    toast.success("Secret Vault Link copied to clipboard!");
+    setTimeout(() => setCopiedLink(false), 2500);
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -273,6 +313,14 @@ function AdminLayout() {
           {/* Sidebar Footer Controls */}
           <div className="p-4 border-t border-border/60 space-y-1">
             <button
+              onClick={handleCopySecretLink}
+              className="w-full flex items-center gap-3 px-4 py-2 rounded-lg text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-colors"
+              title="Copy secret 800-character URL"
+            >
+              {copiedLink ? <Check size={16} className="text-emerald-400" /> : <Copy size={16} />}
+              <span>{copiedLink ? "Link Copied!" : "Copy Vault Link"}</span>
+            </button>
+            <button
               onClick={() => {
                 setPwdMsg(null);
                 setChangePwdOpen(true);
@@ -312,13 +360,22 @@ function AdminLayout() {
               </button>
               <span className="font-display text-lg">Amrit Vault</span>
             </div>
-            <button
-              onClick={handleLogout}
-              className="p-2 rounded-md text-destructive hover:bg-destructive/10"
-              title="Lock Session"
-            >
-              <LogOut size={18} />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleCopySecretLink}
+                className="p-2 rounded-md text-muted-foreground hover:text-foreground"
+                title="Copy URL"
+              >
+                {copiedLink ? <Check size={18} className="text-emerald-400" /> : <Copy size={18} />}
+              </button>
+              <button
+                onClick={handleLogout}
+                className="p-2 rounded-md text-destructive hover:bg-destructive/10"
+                title="Lock Session"
+              >
+                <LogOut size={18} />
+              </button>
+            </div>
           </div>
 
           <div className="p-6 md:p-10 max-w-[1400px]">
@@ -411,4 +468,3 @@ function AdminLayout() {
     </AdminProvider>
   );
 }
-

@@ -15,9 +15,6 @@ import {
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import {
-  SECRET_ADMIN_PATH,
-} from "@/lib/admin-auth";
-import {
   loadAnalytics,
   getAnalyticsSummary,
   getMetricsForDate,
@@ -27,11 +24,12 @@ import {
   type AnalyticsData,
 } from "@/lib/analytics-store";
 
-export const Route = createFileRoute("/amrit-vault-925-atelier-k7x9p2q/")({
+export const Route = createFileRoute("/vault/$vaultToken/")({
   component: AdminDashboard,
 });
 
 function AdminDashboard() {
+  const { vaultToken } = Route.useParams();
   const { products, categories, premadeThemes, customThemes } = useAdmin();
 
   // Analytics state
@@ -107,7 +105,7 @@ function AdminDashboard() {
 
   return (
     <div className="space-y-10">
-      {/* Header with Live Shopper Badge (Vercel badge removed) */}
+      {/* Header with Live Shopper Badge */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/50 pb-6">
         <div>
           <div className="flex items-center gap-3">
@@ -406,7 +404,7 @@ function AdminDashboard() {
       {/* Quick navigation cards */}
       <div className="grid md:grid-cols-2 gap-6">
         <Link
-          to={`${SECRET_ADMIN_PATH}/products`}
+          to={`/vault/${vaultToken}/products`}
           className="group bg-card rounded-2xl border border-border/70 p-6 hover:border-accent transition-all hover:shadow-lg flex flex-col justify-between"
         >
           <div>
@@ -436,7 +434,7 @@ function AdminDashboard() {
         </Link>
 
         <Link
-          to={`${SECRET_ADMIN_PATH}/theme`}
+          to={`/vault/${vaultToken}/theme`}
           className="group bg-card rounded-2xl border border-border/70 p-6 hover:border-accent transition-all hover:shadow-lg flex flex-col justify-between"
         >
           <div>
@@ -463,4 +461,3 @@ function AdminDashboard() {
     </div>
   );
 }
-
