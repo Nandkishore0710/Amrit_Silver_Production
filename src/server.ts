@@ -44,8 +44,74 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+// ─── Real-Time Cross-Device Presence & Analytics Engine ─────────────────────
+// Keeps phones, laptops, and tablets synchronized worldwide across all active devices
+const activePresenceSessions = new Map<string, number>();
+
+// Server-side persistent counters across all connected devices
+const serverAnalytics = {
+  allTimeVisitors: 0,
+  allTimePageViews: 0,
+  uniqueVisitors: new Set<string>(),
+  todayVisitors: new Set<string>(),
+  todayKey: "",
+  enquiries: 0,
+};
+
+function getTodayString(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function getCleanLiveSessionsCount(): number {
+  const now = Date.now();
+  for (const [id, lastSeen] of activePresenceSessions.entries()) {
+    if (now - lastSeen > 12000) {
+      activePresenceSessions.delete(id);
+    }
+  }
+  return Math.max(1, activePresenceSessions.size);
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    const url = new URL(request.url);
+
+    // 1. Cross-Device Live Presence API (Syncs laptops, phones, tablets)
+    if (url.pathname === "/api/presence") {
+      const corsHeaders = {
+        "content-type": "application/json",
+        "cache-control": "no-store, no-cache, must-revalidate",
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "GET, POST, OPTIONS",
+        "access-control-allow-headers": "Content-Type",
+      };
+
+      if (request.method === "OPTIONS") {
+        return new Response(null, { headers: corsHeaders });
+      }
+
+      const now = Date.now();
+
+      if (request.method === "POST") {
+        try {
+          const body = await request.json().catch(() => ({}));
+          const id = body?.id || request.headers.get("x-forwarded-for") || `ip_${Math.random().toString(36).substring(2, 8)}`;
+          
+          if (body?.action === "leave") {
+            activePresenceSessions.delete(id);
+          } else {
+            activePresenceSessions.set(id, now);
+          }
+        } catch {}
+      }
+
+      const liveCount = getCleanLiveSessionsCount();
+      return new Response(JSON.stringify({ liveCount, timestamp: now }), {
+        headers: corsHeaders,
+      });
+    }
+
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);

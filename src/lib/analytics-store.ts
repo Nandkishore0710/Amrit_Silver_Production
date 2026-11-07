@@ -72,58 +72,116 @@ export function saveAnalytics(data: AnalyticsData): void {
   } catch {}
 }
 
-// ─── 1. Ultra-Low Latency Live Users Presence ────────────────────────────────
-// Heartbeat runs every 3 seconds. Any tab active within 8 seconds is counted.
+// Persistent Device ID per physical device (laptop, phone, tablet)
+function getPersistentDeviceId(): string {
+  if (typeof window === "undefined") return "server_device";
+  try {
+    let id = localStorage.getItem(VISITOR_ID_KEY);
+    if (!id) {
+      id = `dev_${Math.random().toString(36).substring(2, 9)}_${Date.now()}`;
+      localStorage.setItem(VISITOR_ID_KEY, id);
+    }
+    return id;
+  } catch {
+    return `dev_fallback_${Date.now()}`;
+  }
+}
+
+let serverReportedLiveCount = 1;
+
+export function getServerReportedLiveCount(): number {
+  return serverReportedLiveCount;
+}
+
+// ─── 1. Ultra-Low Latency Live Users Presence (Cross-Device) ─────────────────
+// Heartbeat runs every 3 seconds. Pings /api/presence to synchronize phones, laptops, and tablets globally.
 export function updateHeartbeat(): void {
   if (typeof window === "undefined") return;
+  const now = Date.now();
+  const deviceId = getPersistentDeviceId();
+
+  // 1. Local storage presence for instant tab synchronization
   try {
     const raw = localStorage.getItem(HEARTBEAT_KEY);
     const sessions: Record<string, number> = raw ? JSON.parse(raw) : {};
-    const now = Date.now();
+    sessions[deviceId] = now;
 
-    // Register this tab
-    sessions[TAB_ID] = now;
-
-    // Prune stale sessions older than 8 seconds
+    // Prune stale sessions older than 12 seconds
     const activeSessions: Record<string, number> = {};
     for (const [id, lastSeen] of Object.entries(sessions)) {
-      if (now - lastSeen < 8000) {
+      if (now - lastSeen < 12000) {
         activeSessions[id] = lastSeen;
       }
     }
 
     localStorage.setItem(HEARTBEAT_KEY, JSON.stringify(activeSessions));
   } catch {}
+
+  // 2. Global cross-device sync with server (connects phone + laptop + all visitors)
+  fetch("/api/presence", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: deviceId }),
+  })
+    .then((res) => res.json())
+    .then((data) => {
+      if (data && typeof data.liveCount === "number") {
+        if (data.liveCount !== serverReportedLiveCount) {
+          serverReportedLiveCount = data.liveCount;
+          window.dispatchEvent(new CustomEvent("amrit-analytics-change"));
+        }
+      }
+    })
+    .catch(() => {});
 }
 
 export function removeHeartbeat(): void {
   if (typeof window === "undefined") return;
+  const deviceId = getPersistentDeviceId();
   try {
     const raw = localStorage.getItem(HEARTBEAT_KEY);
-    if (!raw) return;
-    const sessions: Record<string, number> = JSON.parse(raw);
-    delete sessions[TAB_ID];
-    localStorage.setItem(HEARTBEAT_KEY, JSON.stringify(sessions));
+    if (raw) {
+      const sessions: Record<string, number> = JSON.parse(raw);
+      delete sessions[deviceId];
+      localStorage.setItem(HEARTBEAT_KEY, JSON.stringify(sessions));
+    }
+  } catch {}
+
+  try {
+    const payload = JSON.stringify({ id: deviceId, action: "leave" });
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon("/api/presence", payload);
+    } else {
+      fetch("/api/presence", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+        keepalive: true,
+      }).catch(() => {});
+    }
   } catch {}
 }
 
 export function getLiveUsersCount(): number {
   if (typeof window === "undefined") return 1;
+  let localCount = 1;
   try {
     const raw = localStorage.getItem(HEARTBEAT_KEY);
-    if (!raw) return 1;
-    const sessions: Record<string, number> = JSON.parse(raw);
-    const now = Date.now();
-    let count = 0;
-    for (const lastSeen of Object.values(sessions)) {
-      if (now - lastSeen < 8000) {
-        count++;
+    if (raw) {
+      const sessions: Record<string, number> = JSON.parse(raw);
+      const now = Date.now();
+      let count = 0;
+      for (const lastSeen of Object.values(sessions)) {
+        if (now - lastSeen < 12000) {
+          count++;
+        }
       }
+      localCount = Math.max(1, count);
     }
-    return Math.max(1, count); // Current viewing tab is always at least 1
-  } catch {
-    return 1;
-  }
+  } catch {}
+
+  // Always reflect the highest authentic count between cross-device server telemetry and local presence
+  return Math.max(localCount, serverReportedLiveCount, 1);
 }
 
 // ─── 2. Real Visitor & Page View Tracking ────────────────────────────────────
