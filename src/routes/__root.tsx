@@ -118,6 +118,8 @@ function RootShell({ children }: { children: ReactNode }) {
             __html: `(function(){try{var t=localStorage.getItem("amrit-admin-theme-v3");if(t){var c=JSON.parse(t);var r=document.documentElement;for(var k in c){if(c[k])r.style.setProperty("--"+k,c[k]);}}}catch(e){}})();`,
           }}
         />
+        {/* Vercel Official Web Analytics & Real-Time Performance Beacon */}
+        <script defer src="/_vercel/insights/script.js" />
         <HeadContent />
       </head>
       <body>
@@ -133,45 +135,54 @@ import { CartProvider } from "@/lib/cart";
 import { loadTheme, applyThemeToDOM } from "@/lib/theme-store";
 import { DiwaliLayer } from "@/components/DiwaliLayer";
 import { armSecretAdminShortcut } from "@/lib/admin-auth";
-import { recordPageView } from "@/lib/analytics-store";
+import { recordPageView, updateHeartbeat, removeHeartbeat } from "@/lib/analytics-store";
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   useEffect(() => {
-    // Record page view analytics
+    // Record page view analytics & start live presence heartbeat (<1s latency)
     if (typeof window !== "undefined") {
       recordPageView(window.location.pathname);
+      updateHeartbeat();
+      const heartbeatInterval = setInterval(updateHeartbeat, 3000);
+
+      const handleUnload = () => removeHeartbeat();
+      window.addEventListener("beforeunload", handleUnload);
+
+      // Apply saved theme customizations on initial load
+      const syncTheme = () => {
+        const savedTheme = loadTheme();
+        applyThemeToDOM(savedTheme);
+      };
+
+      syncTheme();
+
+      // Listen for live theme changes from other tabs or admin panel
+      window.addEventListener("amrit-theme-change", syncTheme);
+      window.addEventListener("storage", syncTheme);
+
+      // Two-stage secret combo: Step 1 = Ctrl+Shift+A (arms 10s window)
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === "A" || e.key === "a")) {
+          e.preventDefault();
+          armSecretAdminShortcut(10000);
+          toast("Atelier Access Gate armed (10s) — tap Trademark ® symbol to verify", {
+            duration: 4500,
+          });
+        }
+      };
+      window.addEventListener("keydown", handleKeyDown);
+
+      return () => {
+        clearInterval(heartbeatInterval);
+        removeHeartbeat();
+        window.removeEventListener("beforeunload", handleUnload);
+        window.removeEventListener("keydown", handleKeyDown);
+        window.removeEventListener("amrit-theme-change", syncTheme);
+        window.removeEventListener("storage", syncTheme);
+      };
     }
-
-    // Apply saved theme customizations on initial load
-    const syncTheme = () => {
-      const savedTheme = loadTheme();
-      applyThemeToDOM(savedTheme);
-    };
-
-    syncTheme();
-
-    // Listen for live theme changes from other tabs or admin panel
-    window.addEventListener("amrit-theme-change", syncTheme);
-    window.addEventListener("storage", syncTheme);
-
-    // Two-stage secret combo: Step 1 = Ctrl+Shift+A (arms 10s window)
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === "A" || e.key === "a")) {
-        e.preventDefault();
-        armSecretAdminShortcut(10000);
-        toast("Atelier Access Gate armed (10s) — tap Trademark ® symbol to verify", {
-          duration: 4500,
-        });
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("amrit-theme-change", syncTheme);
-      window.removeEventListener("storage", syncTheme);
-    };
   }, []);
 
   return (

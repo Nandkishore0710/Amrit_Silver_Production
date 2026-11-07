@@ -7,22 +7,10 @@ import { handleTrademarkSecretTrigger } from "@/lib/admin-auth";
 import { DiyaIcon, SparklerIcon } from "@/components/DiwaliLayer";
 
 function TrademarkGateBadge({ className = "" }: { className?: string }) {
-  const [armed, setArmed] = useState(false);
-
-  useEffect(() => {
-    const onArmed = () => setArmed(true);
-    const onDisarmed = () => setArmed(false);
-    window.addEventListener("amrit-vault-armed", onArmed);
-    window.addEventListener("amrit-vault-disarmed", onDisarmed);
-    return () => {
-      window.removeEventListener("amrit-vault-armed", onArmed);
-      window.removeEventListener("amrit-vault-disarmed", onDisarmed);
-    };
-  }, []);
-
   const handleClick = (e: React.MouseEvent) => {
     const success = handleTrademarkSecretTrigger();
     if (!success) {
+      // Normal inert behavior — zero hint to regular visitors
       e.preventDefault();
     }
   };
@@ -33,11 +21,7 @@ function TrademarkGateBadge({ className = "" }: { className?: string }) {
       onClick={handleClick}
       title="Amrit Silver — Registered Trademark"
       aria-label="Amrit Silver Registered Trademark"
-      className={`inline-flex items-center justify-center font-mono select-none transition-all cursor-default text-[10px] ${
-        armed
-          ? "text-[#FFD700] scale-125 drop-shadow-[0_0_8px_#FFD700] animate-pulse cursor-pointer bg-[#FFB800]/25 px-1 rounded border border-[#FFD700]/60"
-          : "text-muted-foreground/50 hover:text-muted-foreground"
-      } ${className}`}
+      className={`inline-flex items-center justify-center font-mono select-none cursor-default text-[10px] text-muted-foreground/50 hover:text-muted-foreground/80 transition-colors ${className}`}
     >
       ®
     </button>
