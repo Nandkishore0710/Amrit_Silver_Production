@@ -266,16 +266,17 @@ function ToranGarland() {
   );
 }
 
-// ─── 8. Firework Spark Particles Particle System ────────────────────────────
-interface SparkParticle {
-  id: number;
+// ─── 8. Fireworks Canvas Particle Physics Engine ────────────────────────────
+interface Particle {
   x: number;
   y: number;
-  dx: number;
-  dy: number;
+  vx: number;
+  vy: number;
+  alpha: number;
   color: string;
-  size: number;
-  life: number;
+  radius: number;
+  decay: number;
+  gravity: number;
 }
 
 // ─── 9. Main Diwali Layer Component ─────────────────────────────────────────
@@ -284,8 +285,14 @@ export function DiwaliLayer() {
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [sweetBoxOpen, setSweetBoxOpen] = useState(false);
   const [litDiyasCount, setLitDiyasCount] = useState(2);
-  const [particles, setParticles] = useState<SparkParticle[]>([]);
+  const [scrollProgress, setScrollProgress] = useState(0);
 
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const particlesRef = useRef<Particle[]>([]);
+  const animFrameIdRef = useRef<number | null>(null);
+  const lastScrollMilestoneRef = useRef<number>(-1);
+
+  // Initialize and listen for Diwali toggle
   useEffect(() => {
     setActive(isDiwaliActive());
 
@@ -305,51 +312,163 @@ export function DiwaliLayer() {
     };
   }, []);
 
-  // Trigger celebratory firecracker bursts
-  const burstFirecrackers = (originX?: number, originY?: number) => {
-    const x = originX ?? (typeof window !== "undefined" ? window.innerWidth / 2 : 500);
-    const y = originY ?? (typeof window !== "undefined" ? window.innerHeight / 3 : 300);
+  // Canvas resize and render loop
+  useEffect(() => {
+    if (!active) return;
+
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const updateCanvasSize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    updateCanvasSize();
+    window.addEventListener("resize", updateCanvasSize);
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let isRunning = true;
+    const render = () => {
+      if (!isRunning) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const list = particlesRef.current;
+      for (let i = list.length - 1; i >= 0; i--) {
+        const p = list[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.vx *= 0.98; // air drag
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          list.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      animFrameIdRef.current = requestAnimationFrame(render);
+    };
+
+    animFrameIdRef.current = requestAnimationFrame(render);
+
+    return () => {
+      isRunning = false;
+      if (animFrameIdRef.current) cancelAnimationFrame(animFrameIdRef.current);
+      window.removeEventListener("resize", updateCanvasSize);
+    };
+  }, [active]);
+
+  // Spawn firecrackers burst
+  const burstFirecrackers = (originX?: number, originY?: number, burstSize = 48) => {
+    if (typeof window === "undefined") return;
+    const x = originX ?? window.innerWidth / 2;
+    const y = originY ?? window.innerHeight / 3;
 
     const colors = [
-      "#FFD700",
-      "#FFA500",
-      "#FF4500",
-      "#FFF275",
-      "#FFFFFF",
-      "#00E5FF",
-      "#FF1493",
-      "#76FF03",
+      "#FFD700", // Gold
+      "#FFA000", // Saffron
+      "#FF5722", // Deep Orange
+      "#FFF275", // Bright Yellow
+      "#FFFFFF", // Pure Silver White
+      "#00E5FF", // Cyan Sparkle
+      "#FF1744", // Ruby Red
+      "#76FF03", // Emerald Lime
     ];
 
-    const newParticles: SparkParticle[] = [];
-    const count = 36;
-    for (let i = 0; i < count; i++) {
-      const angle = (i * 2 * Math.PI) / count + (Math.random() - 0.5) * 0.3;
-      const speed = 60 + Math.random() * 140;
+    const newParticles: Particle[] = [];
+    for (let i = 0; i < burstSize; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 2 + Math.random() * 6.5;
       newParticles.push({
-        id: Date.now() + Math.random(),
         x,
         y,
-        dx: Math.cos(angle) * speed,
-        dy: Math.sin(angle) * speed,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        alpha: 1,
         color: colors[Math.floor(Math.random() * colors.length)],
-        size: 3 + Math.random() * 4,
-        life: 1,
+        radius: 1.8 + Math.random() * 2.8,
+        decay: 0.012 + Math.random() * 0.018,
+        gravity: 0.09,
       });
     }
 
-    setParticles((prev) => [...prev, ...newParticles]);
-
-    // Clear particles after animation
-    setTimeout(() => {
-      setParticles([]);
-    }, 1100);
+    particlesRef.current.push(...newParticles);
   };
+
+  // ─── 1. Firecrackers bursting on Website Open ──────────────────────────────
+  useEffect(() => {
+    if (!active) return;
+    if (typeof window === "undefined") return;
+
+    // Opening grand celebration fireworks sequence:
+    const t1 = setTimeout(() => {
+      burstFirecrackers(window.innerWidth * 0.28, window.innerHeight * 0.32, 55);
+    }, 450);
+
+    const t2 = setTimeout(() => {
+      burstFirecrackers(window.innerWidth * 0.72, window.innerHeight * 0.28, 55);
+    }, 950);
+
+    const t3 = setTimeout(() => {
+      burstFirecrackers(window.innerWidth * 0.5, window.innerHeight * 0.22, 65);
+    }, 1500);
+
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+    };
+  }, [active]);
+
+  // ─── 2. Elements occurring as user scrolls down ────────────────────────────
+  useEffect(() => {
+    if (!active) return;
+
+    const handleScroll = () => {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      if (maxScroll <= 0) return;
+      const current = window.scrollY / maxScroll;
+      setScrollProgress(current);
+
+      // Trigger celebratory sparks at scroll milestones
+      const milestones = [0.22, 0.48, 0.72, 0.9];
+      milestones.forEach((m, idx) => {
+        if (current >= m && lastScrollMilestoneRef.current < idx) {
+          lastScrollMilestoneRef.current = idx;
+          // Alternate sides
+          const x = idx % 2 === 0 ? 80 : window.innerWidth - 80;
+          burstFirecrackers(x, window.innerHeight * 0.45, 32);
+        }
+      });
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [active]);
 
   if (!active) return null;
 
   return (
     <>
+      {/* ─── High Performance Fireworks Canvas Overlay ─────────────────────── */}
+      <canvas
+        ref={canvasRef}
+        className="fixed inset-0 pointer-events-none z-[90] w-full h-full"
+      />
+
       {/* ─── Ambient Floating Golden Sparks / Deepawali Night Atmosphere ─── */}
       <div className="fixed inset-0 pointer-events-none z-30 overflow-hidden">
         {/* Ambient rising gold embers */}
@@ -359,27 +478,70 @@ export function DiwaliLayer() {
         <div className="absolute w-1.5 h-1.5 rounded-full bg-[#FF5722] opacity-50 shadow-[0_0_6px_#FF5722] left-[85%] bottom-3 animate-[float-up_18s_infinite_linear_3s]" />
       </div>
 
-      {/* ─── Dynamic Firecracker Particle Burst Layer ────────────────────── */}
-      {particles.length > 0 && (
-        <div className="fixed inset-0 pointer-events-none z-[100] overflow-hidden">
-          {particles.map((p) => (
-            <div
-              key={p.id}
-              className="absolute rounded-full transition-all duration-1000 ease-out"
-              style={{
-                left: `${p.x}px`,
-                top: `${p.y}px`,
-                width: `${p.size}px`,
-                height: `${p.size}px`,
-                backgroundColor: p.color,
-                boxShadow: `0 0 10px ${p.color}`,
-                transform: `translate(${p.dx}px, ${p.dy}px)`,
-                opacity: 0,
-              }}
-            />
-          ))}
-        </div>
-      )}
+      {/* ─── Scroll-Occurring Floating Festive Side Elements ──────────────── */}
+      {/* Left Margin Floating Diya (Appears as user scrolls past 15%) */}
+      <div
+        className={`fixed left-4 top-1/2 -translate-y-1/2 z-35 transition-all duration-700 pointer-events-auto hidden xl:flex flex-col items-center gap-1.5 bg-[#3E0613]/85 backdrop-blur-md p-2.5 rounded-full border border-[#FFB800]/50 shadow-[0_4px_20px_rgba(255,184,0,0.25)] ${
+          scrollProgress > 0.15 ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-12 pointer-events-none"
+        }`}
+      >
+        <button
+          onClick={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            burstFirecrackers(rect.x + rect.width, rect.y);
+          }}
+          className="hover:scale-110 active:scale-95 transition-transform"
+          title="Flickering Deepawali Diya (Click for sparks!)"
+        >
+          <DiyaIcon className="w-8 h-8" />
+        </button>
+        <span className="text-[8px] font-mono text-[#FFD700] uppercase tracking-wider">
+          शुभ
+        </span>
+      </div>
+
+      {/* Right Margin Floating Kaju Katli Sweet (Appears as user scrolls past 35%) */}
+      <div
+        className={`fixed right-4 top-1/2 -translate-y-1/2 z-35 transition-all duration-700 pointer-events-auto hidden xl:flex flex-col items-center gap-1.5 bg-[#3E0613]/85 backdrop-blur-md p-2.5 rounded-full border border-[#FFB800]/50 shadow-[0_4px_20px_rgba(255,184,0,0.25)] ${
+          scrollProgress > 0.35 ? "opacity-100 translate-x-0" : "opacity-0 translate-x-12 pointer-events-none"
+        }`}
+      >
+        <button
+          onClick={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            burstFirecrackers(rect.x, rect.y);
+            setSweetBoxOpen(true);
+          }}
+          className="hover:scale-110 active:scale-95 transition-transform"
+          title="Kaju Katli in Pure Silver Vark (Click to open Mithai box!)"
+        >
+          <KajuKatliIcon className="w-8 h-8" />
+        </button>
+        <span className="text-[8px] font-mono text-[#FFD700] uppercase tracking-wider">
+          लाभ
+        </span>
+      </div>
+
+      {/* Left Margin Floating Anar Firecracker (Appears as user scrolls past 60%) */}
+      <div
+        className={`fixed left-4 top-[65%] -translate-y-1/2 z-35 transition-all duration-700 pointer-events-auto hidden xl:flex flex-col items-center gap-1.5 bg-[#3E0613]/85 backdrop-blur-md p-2.5 rounded-full border border-[#FFB800]/50 shadow-[0_4px_20px_rgba(255,184,0,0.25)] ${
+          scrollProgress > 0.58 ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-12 pointer-events-none"
+        }`}
+      >
+        <button
+          onClick={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            burstFirecrackers(rect.x + rect.width, rect.y, 40);
+          }}
+          className="hover:scale-110 active:scale-95 transition-transform"
+          title="Anar Firecracker Fountain (Click to burst!)"
+        >
+          <AnarIcon className="w-8 h-8" />
+        </button>
+        <span className="text-[8px] font-mono text-[#FFD700] uppercase tracking-wider">
+          अनार
+        </span>
+      </div>
 
       {/* ─── Top Auspicious Festive Announcement Ribbon + Toran ──────────── */}
       {!bannerDismissed && (
@@ -413,7 +575,7 @@ export function DiwaliLayer() {
               <button
                 onClick={(e) => {
                   const rect = e.currentTarget.getBoundingClientRect();
-                  burstFirecrackers(rect.x + rect.width / 2, rect.y);
+                  burstFirecrackers(rect.x + rect.width / 2, rect.y, 50);
                 }}
                 className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFB800]/25 hover:bg-[#FFB800]/40 border border-[#FFD700]/50 text-[#FFD700] text-[11px] font-sans transition-all hover:scale-105 active:scale-95"
                 title="Burst Firecrackers"
@@ -449,7 +611,7 @@ export function DiwaliLayer() {
         <button
           onClick={() => {
             setLitDiyasCount((c) => c + 1);
-            burstFirecrackers(100, window.innerHeight - 80);
+            burstFirecrackers(100, window.innerHeight - 80, 40);
           }}
           className="flex items-center gap-2 group cursor-pointer hover:scale-105 transition-transform"
           title="Click to light an auspicious diya!"
@@ -472,7 +634,7 @@ export function DiwaliLayer() {
         <button
           onClick={(e) => {
             const rect = e.currentTarget.getBoundingClientRect();
-            burstFirecrackers(rect.x, rect.y);
+            burstFirecrackers(rect.x, rect.y, 45);
           }}
           className="p-2 rounded-full hover:bg-[#FFB800]/20 text-[#FFD700] transition-colors hover:scale-110 active:scale-95"
           title="Light Anar Firecracker"
@@ -484,7 +646,7 @@ export function DiwaliLayer() {
         <button
           onClick={(e) => {
             const rect = e.currentTarget.getBoundingClientRect();
-            burstFirecrackers(rect.x, rect.y);
+            burstFirecrackers(rect.x, rect.y, 45);
           }}
           className="p-2 rounded-full hover:bg-[#FFB800]/20 text-[#FFD700] transition-colors hover:scale-110 active:scale-95"
           title="Ignite Sparkler (Phuljhadi)"
@@ -550,7 +712,7 @@ export function DiwaliLayer() {
                   <div
                     onClick={(e) => {
                       const rect = e.currentTarget.getBoundingClientRect();
-                      burstFirecrackers(rect.x + rect.width / 2, rect.y);
+                      burstFirecrackers(rect.x + rect.width / 2, rect.y, 45);
                     }}
                     className="p-4 rounded-xl bg-[#3E0613]/90 border border-[#FFB800]/40 flex flex-col items-center text-center cursor-pointer hover:border-[#FFD700] hover:scale-105 transition-all group"
                   >
@@ -570,7 +732,7 @@ export function DiwaliLayer() {
                   <div
                     onClick={(e) => {
                       const rect = e.currentTarget.getBoundingClientRect();
-                      burstFirecrackers(rect.x + rect.width / 2, rect.y);
+                      burstFirecrackers(rect.x + rect.width / 2, rect.y, 45);
                     }}
                     className="p-4 rounded-xl bg-[#3E0613]/90 border border-[#FFB800]/40 flex flex-col items-center text-center cursor-pointer hover:border-[#FFD700] hover:scale-105 transition-all group"
                   >
@@ -602,7 +764,7 @@ export function DiwaliLayer() {
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <button
                   onClick={() => {
-                    burstFirecrackers();
+                    burstFirecrackers(window.innerWidth / 2, window.innerHeight / 2, 60);
                   }}
                   className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#FFB800]/20 border border-[#FFB800]/60 text-[#FFD700] font-sans text-xs uppercase tracking-wider font-semibold hover:bg-[#FFB800]/30 transition-all active:scale-95"
                 >
