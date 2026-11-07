@@ -4,6 +4,7 @@ import { useRef, useState, useEffect } from "react";
 import { Mail, Phone } from "lucide-react";
 import { isDiwaliActive } from "@/lib/festive-store";
 import { handleTrademarkSecretTrigger } from "@/lib/admin-auth";
+import { DiyaIcon, SparklerIcon } from "@/components/DiwaliLayer";
 
 function TrademarkGateBadge({ className = "" }: { className?: string }) {
   const [armed, setArmed] = useState(false);
