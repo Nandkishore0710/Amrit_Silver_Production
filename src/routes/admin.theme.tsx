@@ -471,9 +471,14 @@ function SectionSpecificPreview({
                 <h5 className="font-display text-base truncate" style={{ color: theme["catalog-title"] }}>
                   Mahadev Trishul
                 </h5>
-                <p className="text-xs font-semibold" style={{ color: theme["catalog-price"] }}>
-                  ₹5,999
-                </p>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-[11px] line-through text-muted-foreground/60 font-sans">
+                    ₹7,999
+                  </span>
+                  <p className="text-xs font-semibold" style={{ color: theme["catalog-price"] }}>
+                    ₹5,999
+                  </p>
+                </div>
               </div>
 
               <div

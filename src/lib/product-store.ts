@@ -66,7 +66,16 @@ export function loadProducts(fallback: Product[] = staticProducts): Product[] {
       return [...fallback];
     }
     const stored = localStorage.getItem(PRODUCTS_KEY);
-    if (stored) return JSON.parse(stored) as Product[];
+    if (stored) {
+      const parsed = JSON.parse(stored) as Product[];
+      return parsed.map((p) => {
+        const fallbackMatch = fallback.find((f) => f.id === p.id);
+        if (!p.originalPrice && fallbackMatch?.originalPrice) {
+          return { ...p, originalPrice: fallbackMatch.originalPrice };
+        }
+        return p;
+      });
+    }
   } catch {}
   return [...fallback];
 }

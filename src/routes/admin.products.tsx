@@ -29,6 +29,7 @@ interface ProductForm {
   device: string;
   category: string;
   price: string;
+  originalPrice: string;
   blurb: string;
   imageUrls: string; // comma-separated URLs or base64
 }
@@ -38,6 +39,7 @@ const emptyForm: ProductForm = {
   device: "iPhone 16 Pro Max",
   category: "Deities",
   price: "₹5,999",
+  originalPrice: "₹7,999",
   blurb: "",
   imageUrls: "",
 };
@@ -98,6 +100,7 @@ function AdminProducts() {
       device: p.device,
       category: p.category,
       price: p.price,
+      originalPrice: p.originalPrice || "",
       blurb: p.blurb,
       imageUrls: p.images.join(", "),
     });
@@ -127,6 +130,7 @@ function AdminProducts() {
         device: form.device,
         category: productCategory as Category,
         price: form.price,
+        originalPrice: form.originalPrice?.trim() || undefined,
         img: images[0] || "",
         images: images,
         blurb: form.blurb,
@@ -137,6 +141,7 @@ function AdminProducts() {
         device: form.device,
         category: productCategory as Category,
         price: form.price,
+        originalPrice: form.originalPrice?.trim() || undefined,
         img: images[0] || "",
         images: images,
         blurb: form.blurb,
@@ -332,7 +337,14 @@ function AdminProducts() {
                 </h3>
                 <p className="text-xs text-muted-foreground">{p.device}</p>
               </div>
-              <p className="text-sm text-accent font-medium mt-2">{p.price}</p>
+              <div className="flex items-baseline gap-2 mt-2">
+                {p.originalPrice && (
+                  <span className="text-xs line-through text-muted-foreground/60 font-mono">
+                    {p.originalPrice}
+                  </span>
+                )}
+                <span className="text-sm text-accent font-medium">{p.price}</span>
+              </div>
             </div>
           </div>
         ))}
@@ -555,20 +567,43 @@ function AdminProducts() {
                 )}
               </div>
 
-              {/* Price */}
-              <div>
-                <label className="block text-xs uppercase tracking-[0.2em] text-muted-foreground mb-2">
-                  Price
-                </label>
-                <input
-                  type="text"
-                  value={form.price}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, price: e.target.value }))
-                  }
-                  className="w-full px-4 py-2.5 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring"
-                  placeholder="e.g. ₹5,999"
-                />
+              {/* Dual Price: Discounted Selling Price & Original Cut Price */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs uppercase tracking-[0.2em] text-muted-foreground mb-2">
+                    Selling Price (Active)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.price}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, price: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring font-medium"
+                    placeholder="e.g. ₹5,999"
+                  />
+                  <span className="text-[10px] text-muted-foreground mt-1 block">
+                    Charged to customer
+                  </span>
+                </div>
+
+                <div>
+                  <label className="block text-xs uppercase tracking-[0.2em] text-muted-foreground mb-2">
+                    Original Price / MRP (Cut)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.originalPrice}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, originalPrice: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring line-through text-muted-foreground"
+                    placeholder="e.g. ₹7,999 (optional)"
+                  />
+                  <span className="text-[10px] text-muted-foreground mt-1 block">
+                    Displayed with strikethrough cut
+                  </span>
+                </div>
               </div>
 
               {/* Blurb */}

@@ -187,11 +187,23 @@ function ProductDetails() {
               {product.name}
             </h1>
 
-            <div
-              className="font-display text-2xl mb-8"
-              style={{ color: "var(--detail-price, var(--accent))" }}
-            >
-              {product.price}
+            <div className="flex items-baseline gap-3 mb-8">
+              {product.originalPrice && (
+                <span className="line-through text-base md:text-lg text-muted-foreground/60 font-sans">
+                  {product.originalPrice}
+                </span>
+              )}
+              <span
+                className="font-display text-2xl md:text-3xl font-semibold"
+                style={{ color: "var(--detail-price, var(--accent))" }}
+              >
+                {product.price}
+              </span>
+              {product.originalPrice && (
+                <span className="text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-accent/20 text-accent font-medium">
+                  Festive Price
+                </span>
+              )}
             </div>
 
             <p className="text-foreground/80 leading-relaxed mb-10 max-w-md text-sm md:text-base">

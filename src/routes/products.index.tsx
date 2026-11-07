@@ -287,12 +287,19 @@ function ProductCard({ p, i }: { p: Product; i: number }) {
         >
           {p.name}
         </h3>
-        <span
-          className="font-display text-lg shrink-0"
-          style={{ color: "var(--catalog-price, var(--accent))" }}
-        >
-          {p.price}
-        </span>
+        <div className="flex items-baseline gap-2 shrink-0">
+          {p.originalPrice && (
+            <span className="line-through text-xs md:text-sm text-muted-foreground/60 font-sans">
+              {p.originalPrice}
+            </span>
+          )}
+          <span
+            className="font-display text-lg shrink-0 font-medium"
+            style={{ color: "var(--catalog-price, var(--accent))" }}
+          >
+            {p.price}
+          </span>
+        </div>
       </div>
       <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.28em] text-muted-foreground">
         <span>{p.category}</span>
