@@ -266,6 +266,42 @@ function ToranGarland() {
   );
 }
 
+// ─── 7b. Decorative Small Lanterns String on Header ────────────────────────
+export function DecorativeHeaderLanterns() {
+  const lanterns = Array.from({ length: 32 });
+  return (
+    <div className="fixed top-0 inset-x-0 h-5 flex justify-around pointer-events-none overflow-hidden z-[60] select-none">
+      {lanterns.map((_, i) => (
+        <div key={i} className="flex flex-col items-center">
+          {/* Delicate hanging brass wire */}
+          <div
+            className="w-[1px] bg-gradient-to-b from-[#FFD700]/70 to-[#FFA000]"
+            style={{ height: `${6 + (i % 3) * 3}px` }}
+          />
+
+          {/* Small Decorative Lantern (Kandil / Fairy Light Bulb) */}
+          {i % 3 === 0 ? (
+            <div
+              className="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-[#FFF275] via-[#FFD700] to-[#FF8F00] border border-[#FFD700] shadow-[0_0_8px_#FFD700] animate-pulse"
+              style={{ animationDelay: `${(i % 5) * 0.3}s` }}
+            />
+          ) : i % 3 === 1 ? (
+            <div
+              className="w-3 h-3 rounded-full bg-gradient-to-br from-[#FF9E80] via-[#FF5722] to-[#D84315] border border-[#FF7043] shadow-[0_0_8px_#FF5722] animate-pulse"
+              style={{ animationDelay: `${(i % 5) * 0.35}s` }}
+            />
+          ) : (
+            <div
+              className="w-2.5 h-3.5 rounded-t-full bg-gradient-to-b from-[#4CAF50] to-[#1B5E20] border border-[#81C784]/60 shadow-[0_0_7px_#4CAF50] animate-pulse"
+              style={{ animationDelay: `${(i % 5) * 0.4}s` }}
+            />
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // ─── 8. Fireworks Canvas Particle Physics Engine ────────────────────────────
 interface Particle {
   x: number;
@@ -282,7 +318,6 @@ interface Particle {
 // ─── 9. Main Diwali Layer Component ─────────────────────────────────────────
 export function DiwaliLayer() {
   const [active, setActive] = useState(false);
-  const [bannerDismissed, setBannerDismissed] = useState(false);
   const [sweetBoxOpen, setSweetBoxOpen] = useState(false);
   const [litDiyasCount, setLitDiyasCount] = useState(2);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -543,67 +578,8 @@ export function DiwaliLayer() {
         </span>
       </div>
 
-      {/* ─── Top Auspicious Festive Announcement Ribbon + Toran ──────────── */}
-      {!bannerDismissed && (
-        <div className="relative z-[60] bg-gradient-to-r from-[#3E0613] via-[#5C0A1E] to-[#3E0613] border-b border-[#FFB800]/50 text-[#FFFBF2] py-2.5 px-4 text-center text-xs tracking-wider shadow-lg">
-          <ToranGarland />
-
-          <div className="flex flex-wrap items-center justify-center gap-2.5 md:gap-4 relative z-10 pt-1">
-            {/* Left motifs */}
-            <div className="flex items-center gap-1.5">
-              <DiyaIcon className="w-5 h-5 shrink-0" />
-              <KajuKatliIcon className="w-5 h-5 shrink-0 hidden sm:inline-block" />
-            </div>
-
-            <span className="font-display text-sm md:text-base font-semibold text-[#FFD700] tracking-wide">
-              ✨ शुभ दीपावली · Shubh Deepawali
-            </span>
-
-            <span className="hidden lg:inline text-xs text-[#FFFBF2]/90 font-light">
-              — Pure 925 Silver Heirlooms, Puja Coins & Gifting for the Festival of Lights
-            </span>
-
-            {/* Right motifs */}
-            <div className="flex items-center gap-1.5">
-              <LadooIcon className="w-5 h-5 shrink-0 hidden sm:inline-block" />
-              <AnarIcon className="w-5 h-5 shrink-0 hidden sm:inline-block" />
-              <DiyaIcon className="w-5 h-5 shrink-0" />
-            </div>
-
-            {/* Quick Action: Sweets & Crackers */}
-            <div className="flex items-center gap-1.5 ml-2">
-              <button
-                onClick={(e) => {
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  burstFirecrackers(rect.x + rect.width / 2, rect.y, 50);
-                }}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFB800]/25 hover:bg-[#FFB800]/40 border border-[#FFD700]/50 text-[#FFD700] text-[11px] font-sans transition-all hover:scale-105 active:scale-95"
-                title="Burst Firecrackers"
-              >
-                <SparklerIcon className="w-3.5 h-3.5" />
-                <span className="font-medium">Burst Crackers</span>
-              </button>
-
-              <button
-                onClick={() => setSweetBoxOpen(true)}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFBF2]/15 hover:bg-[#FFFBF2]/25 border border-[#FFFBF2]/40 text-[#FFFBF2] text-[11px] font-sans transition-all hover:scale-105"
-                title="View Diwali Sweets & Puja Silver"
-              >
-                <KajuKatliIcon className="w-3.5 h-3.5" />
-                <span>Mithai Thaali</span>
-              </button>
-            </div>
-
-            <button
-              onClick={() => setBannerDismissed(true)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-white/10 text-[#FFD700]/70 hover:text-[#FFD700] transition-colors"
-              title="Dismiss banner"
-            >
-              <X size={15} />
-            </button>
-          </div>
-        </div>
-      )}
+      {/* ─── Decorative Small Lanterns Directly on Header ──────────────────── */}
+      <DecorativeHeaderLanterns />
 
       {/* ─── Floating Auspicious Corner Diya & Sparkler Widgets ───────────── */}
       {/* Bottom Left: Auspicious Deepak (Diya) Station */}
