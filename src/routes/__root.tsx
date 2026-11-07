@@ -128,15 +128,22 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-import { Toaster } from "@/components/ui/sonner";
+import { Toaster, toast } from "sonner";
 import { CartProvider } from "@/lib/cart";
 import { loadTheme, applyThemeToDOM } from "@/lib/theme-store";
 import { DiwaliLayer } from "@/components/DiwaliLayer";
+import { armSecretAdminShortcut } from "@/lib/admin-auth";
+import { recordPageView } from "@/lib/analytics-store";
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   useEffect(() => {
+    // Record page view analytics
+    if (typeof window !== "undefined") {
+      recordPageView(window.location.pathname);
+    }
+
     // Apply saved theme customizations on initial load
     const syncTheme = () => {
       const savedTheme = loadTheme();
@@ -149,11 +156,14 @@ function RootComponent() {
     window.addEventListener("amrit-theme-change", syncTheme);
     window.addEventListener("storage", syncTheme);
 
-    // Secret shortcut: Ctrl+Shift+A (or Cmd+Shift+A) navigates directly to admin
+    // Two-stage secret combo: Step 1 = Ctrl+Shift+A (arms 10s window)
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === "A" || e.key === "a")) {
         e.preventDefault();
-        window.location.href = "/admin";
+        armSecretAdminShortcut(10000);
+        toast("Atelier Access Gate armed (10s) — tap Trademark ® symbol to verify", {
+          duration: 4500,
+        });
       }
     };
     window.addEventListener("keydown", handleKeyDown);

@@ -11,10 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AmritVault925AtelierK7x9p2qRouteImport } from './routes/amrit-vault-925-atelier-k7x9p2q'
 import { Route as CartRouteImport } from './routes/cart'
-import { Route as AdminIndexRouteImport } from './routes/admin.index'
-import { Route as AdminProductsRouteImport } from './routes/admin.products'
-import { Route as AdminThemeRouteImport } from './routes/admin.theme'
+import { Route as AmritVault925AtelierK7x9p2qIndexRouteImport } from './routes/amrit-vault-925-atelier-k7x9p2q.index'
+import { Route as AmritVault925AtelierK7x9p2qProductsRouteImport } from './routes/amrit-vault-925-atelier-k7x9p2q.products'
+import { Route as AmritVault925AtelierK7x9p2qThemeRouteImport } from './routes/amrit-vault-925-atelier-k7x9p2q.theme'
 import { Route as ProductsIndexRouteImport } from './routes/products.index'
 import { Route as ProductsProductIdRouteImport } from './routes/products.$productId'
 
@@ -28,26 +29,35 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AmritVault925AtelierK7x9p2qRoute =
+  AmritVault925AtelierK7x9p2qRouteImport.update({
+    id: '/amrit-vault-925-atelier-k7x9p2q',
+    path: '/amrit-vault-925-atelier-k7x9p2q',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const CartRoute = CartRouteImport.update({
   id: '/cart',
   path: '/cart',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminIndexRoute = AdminIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminProductsRoute = AdminProductsRouteImport.update({
-  id: '/products',
-  path: '/products',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminThemeRoute = AdminThemeRouteImport.update({
-  id: '/theme',
-  path: '/theme',
-  getParentRoute: () => AdminRoute,
-} as any)
+const AmritVault925AtelierK7x9p2qIndexRoute =
+  AmritVault925AtelierK7x9p2qIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AmritVault925AtelierK7x9p2qRoute,
+  } as any)
+const AmritVault925AtelierK7x9p2qProductsRoute =
+  AmritVault925AtelierK7x9p2qProductsRouteImport.update({
+    id: '/products',
+    path: '/products',
+    getParentRoute: () => AmritVault925AtelierK7x9p2qRoute,
+  } as any)
+const AmritVault925AtelierK7x9p2qThemeRoute =
+  AmritVault925AtelierK7x9p2qThemeRouteImport.update({
+    id: '/theme',
+    path: '/theme',
+    getParentRoute: () => AmritVault925AtelierK7x9p2qRoute,
+  } as any)
 const ProductsIndexRoute = ProductsIndexRouteImport.update({
   id: '/products/',
   path: '/products/',
@@ -61,32 +71,35 @@ const ProductsProductIdRoute = ProductsProductIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRouteWithChildren
+  '/admin': typeof AdminRoute
+  '/amrit-vault-925-atelier-k7x9p2q': typeof AmritVault925AtelierK7x9p2qRouteWithChildren
   '/cart': typeof CartRoute
-  '/admin/products': typeof AdminProductsRoute
-  '/admin/theme': typeof AdminThemeRoute
+  '/amrit-vault-925-atelier-k7x9p2q/products': typeof AmritVault925AtelierK7x9p2qProductsRoute
+  '/amrit-vault-925-atelier-k7x9p2q/theme': typeof AmritVault925AtelierK7x9p2qThemeRoute
   '/products/$productId': typeof ProductsProductIdRoute
-  '/admin/': typeof AdminIndexRoute
+  '/amrit-vault-925-atelier-k7x9p2q/': typeof AmritVault925AtelierK7x9p2qIndexRoute
   '/products/': typeof ProductsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/cart': typeof CartRoute
-  '/admin/products': typeof AdminProductsRoute
-  '/admin/theme': typeof AdminThemeRoute
+  '/amrit-vault-925-atelier-k7x9p2q/products': typeof AmritVault925AtelierK7x9p2qProductsRoute
+  '/amrit-vault-925-atelier-k7x9p2q/theme': typeof AmritVault925AtelierK7x9p2qThemeRoute
   '/products/$productId': typeof ProductsProductIdRoute
-  '/admin': typeof AdminIndexRoute
+  '/amrit-vault-925-atelier-k7x9p2q': typeof AmritVault925AtelierK7x9p2qIndexRoute
   '/products': typeof ProductsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/admin': typeof AdminRouteWithChildren
+  '/admin': typeof AdminRoute
+  '/amrit-vault-925-atelier-k7x9p2q': typeof AmritVault925AtelierK7x9p2qRouteWithChildren
   '/cart': typeof CartRoute
-  '/admin/products': typeof AdminProductsRoute
-  '/admin/theme': typeof AdminThemeRoute
+  '/amrit-vault-925-atelier-k7x9p2q/products': typeof AmritVault925AtelierK7x9p2qProductsRoute
+  '/amrit-vault-925-atelier-k7x9p2q/theme': typeof AmritVault925AtelierK7x9p2qThemeRoute
   '/products/$productId': typeof ProductsProductIdRoute
-  '/admin/': typeof AdminIndexRoute
+  '/amrit-vault-925-atelier-k7x9p2q/': typeof AmritVault925AtelierK7x9p2qIndexRoute
   '/products/': typeof ProductsIndexRoute
 }
 export interface FileRouteTypes {
@@ -94,36 +107,40 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/amrit-vault-925-atelier-k7x9p2q'
     | '/cart'
-    | '/admin/products'
-    | '/admin/theme'
+    | '/amrit-vault-925-atelier-k7x9p2q/products'
+    | '/amrit-vault-925-atelier-k7x9p2q/theme'
     | '/products/$productId'
-    | '/admin/'
+    | '/amrit-vault-925-atelier-k7x9p2q/'
     | '/products/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/cart'
-    | '/admin/products'
-    | '/admin/theme'
-    | '/products/$productId'
     | '/admin'
+    | '/cart'
+    | '/amrit-vault-925-atelier-k7x9p2q/products'
+    | '/amrit-vault-925-atelier-k7x9p2q/theme'
+    | '/products/$productId'
+    | '/amrit-vault-925-atelier-k7x9p2q'
     | '/products'
   id:
     | '__root__'
     | '/'
     | '/admin'
+    | '/amrit-vault-925-atelier-k7x9p2q'
     | '/cart'
-    | '/admin/products'
-    | '/admin/theme'
+    | '/amrit-vault-925-atelier-k7x9p2q/products'
+    | '/amrit-vault-925-atelier-k7x9p2q/theme'
     | '/products/$productId'
-    | '/admin/'
+    | '/amrit-vault-925-atelier-k7x9p2q/'
     | '/products/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdminRoute: typeof AdminRouteWithChildren
+  AdminRoute: typeof AdminRoute
+  AmritVault925AtelierK7x9p2qRoute: typeof AmritVault925AtelierK7x9p2qRouteWithChildren
   CartRoute: typeof CartRoute
   ProductsProductIdRoute: typeof ProductsProductIdRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
@@ -145,6 +162,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/amrit-vault-925-atelier-k7x9p2q': {
+      id: '/amrit-vault-925-atelier-k7x9p2q'
+      path: '/amrit-vault-925-atelier-k7x9p2q'
+      fullPath: '/amrit-vault-925-atelier-k7x9p2q'
+      preLoaderRoute: typeof AmritVault925AtelierK7x9p2qRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cart': {
       id: '/cart'
       path: '/cart'
@@ -152,26 +176,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CartRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/': {
-      id: '/admin/'
+    '/amrit-vault-925-atelier-k7x9p2q/': {
+      id: '/amrit-vault-925-atelier-k7x9p2q/'
       path: '/'
-      fullPath: '/admin/'
-      preLoaderRoute: typeof AdminIndexRouteImport
-      parentRoute: typeof AdminRoute
+      fullPath: '/amrit-vault-925-atelier-k7x9p2q/'
+      preLoaderRoute: typeof AmritVault925AtelierK7x9p2qIndexRouteImport
+      parentRoute: typeof AmritVault925AtelierK7x9p2qRoute
     }
-    '/admin/products': {
-      id: '/admin/products'
+    '/amrit-vault-925-atelier-k7x9p2q/products': {
+      id: '/amrit-vault-925-atelier-k7x9p2q/products'
       path: '/products'
-      fullPath: '/admin/products'
-      preLoaderRoute: typeof AdminProductsRouteImport
-      parentRoute: typeof AdminRoute
+      fullPath: '/amrit-vault-925-atelier-k7x9p2q/products'
+      preLoaderRoute: typeof AmritVault925AtelierK7x9p2qProductsRouteImport
+      parentRoute: typeof AmritVault925AtelierK7x9p2qRoute
     }
-    '/admin/theme': {
-      id: '/admin/theme'
+    '/amrit-vault-925-atelier-k7x9p2q/theme': {
+      id: '/amrit-vault-925-atelier-k7x9p2q/theme'
       path: '/theme'
-      fullPath: '/admin/theme'
-      preLoaderRoute: typeof AdminThemeRouteImport
-      parentRoute: typeof AdminRoute
+      fullPath: '/amrit-vault-925-atelier-k7x9p2q/theme'
+      preLoaderRoute: typeof AmritVault925AtelierK7x9p2qThemeRouteImport
+      parentRoute: typeof AmritVault925AtelierK7x9p2qRoute
     }
     '/products/': {
       id: '/products/'
@@ -190,23 +214,32 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AdminRouteChildren {
-  AdminProductsRoute: typeof AdminProductsRoute
-  AdminThemeRoute: typeof AdminThemeRoute
-  AdminIndexRoute: typeof AdminIndexRoute
+interface AmritVault925AtelierK7x9p2qRouteChildren {
+  AmritVault925AtelierK7x9p2qProductsRoute: typeof AmritVault925AtelierK7x9p2qProductsRoute
+  AmritVault925AtelierK7x9p2qThemeRoute: typeof AmritVault925AtelierK7x9p2qThemeRoute
+  AmritVault925AtelierK7x9p2qIndexRoute: typeof AmritVault925AtelierK7x9p2qIndexRoute
 }
 
-const AdminRouteChildren: AdminRouteChildren = {
-  AdminProductsRoute: AdminProductsRoute,
-  AdminThemeRoute: AdminThemeRoute,
-  AdminIndexRoute: AdminIndexRoute,
-}
+const AmritVault925AtelierK7x9p2qRouteChildren: AmritVault925AtelierK7x9p2qRouteChildren =
+  {
+    AmritVault925AtelierK7x9p2qProductsRoute:
+      AmritVault925AtelierK7x9p2qProductsRoute,
+    AmritVault925AtelierK7x9p2qThemeRoute:
+      AmritVault925AtelierK7x9p2qThemeRoute,
+    AmritVault925AtelierK7x9p2qIndexRoute:
+      AmritVault925AtelierK7x9p2qIndexRoute,
+  }
 
-const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+const AmritVault925AtelierK7x9p2qRouteWithChildren =
+  AmritVault925AtelierK7x9p2qRoute._addFileChildren(
+    AmritVault925AtelierK7x9p2qRouteChildren,
+  )
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdminRoute: AdminRouteWithChildren,
+  AdminRoute: AdminRoute,
+  AmritVault925AtelierK7x9p2qRoute:
+    AmritVault925AtelierK7x9p2qRouteWithChildren,
   CartRoute: CartRoute,
   ProductsProductIdRoute: ProductsProductIdRoute,
   ProductsIndexRoute: ProductsIndexRoute,

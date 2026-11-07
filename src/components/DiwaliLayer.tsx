@@ -326,6 +326,7 @@ export function DiwaliLayer() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const particlesRef = useRef<Particle[]>([]);
   const animFrameIdRef = useRef<number | null>(null);
+  const startLoopRef = useRef<(() => void) | null>(null);
   const lastScrollMilestoneRef = useRef<number>(-1);
 
   // Initialize and listen for Diwali toggle
@@ -348,7 +349,7 @@ export function DiwaliLayer() {
     };
   }, []);
 
-  // Canvas resize and render loop
+  // Lightweight on-demand Canvas render loop (Zero idle CPU usage)
   useEffect(() => {
     if (!active) return;
 
@@ -360,17 +361,25 @@ export function DiwaliLayer() {
       canvas.height = window.innerHeight;
     };
     updateCanvasSize();
-    window.addEventListener("resize", updateCanvasSize);
+    window.addEventListener("resize", updateCanvasSize, { passive: true });
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
     let isRunning = true;
+
     const render = () => {
       if (!isRunning) return;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      animFrameIdRef.current = null;
 
       const list = particlesRef.current;
+      if (list.length === 0) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return; // Loop pauses automatically when particles fade out
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
       for (let i = list.length - 1; i >= 0; i--) {
         const p = list[i];
         p.x += p.vx;
@@ -395,13 +404,20 @@ export function DiwaliLayer() {
         ctx.restore();
       }
 
-      animFrameIdRef.current = requestAnimationFrame(render);
+      if (list.length > 0 && isRunning) {
+        animFrameIdRef.current = requestAnimationFrame(render);
+      }
     };
 
-    animFrameIdRef.current = requestAnimationFrame(render);
+    startLoopRef.current = () => {
+      if (!animFrameIdRef.current && isRunning) {
+        animFrameIdRef.current = requestAnimationFrame(render);
+      }
+    };
 
     return () => {
       isRunning = false;
+      startLoopRef.current = null;
       if (animFrameIdRef.current) cancelAnimationFrame(animFrameIdRef.current);
       window.removeEventListener("resize", updateCanvasSize);
     };
@@ -442,6 +458,7 @@ export function DiwaliLayer() {
     }
 
     particlesRef.current.push(...newParticles);
+    startLoopRef.current?.();
   };
 
   // ─── 1. Firecrackers bursting on Website Open ──────────────────────────────

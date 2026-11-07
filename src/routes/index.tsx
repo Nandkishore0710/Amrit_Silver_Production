@@ -1,9 +1,47 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef, useState, useEffect } from "react";
-import { ArrowUpRight, Mail, Phone } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 import { isDiwaliActive } from "@/lib/festive-store";
-import { DiyaIcon, KajuKatliIcon, LadooIcon, AnarIcon, SparklerIcon } from "@/components/DiwaliLayer";
+import { handleTrademarkSecretTrigger } from "@/lib/admin-auth";
+
+function TrademarkGateBadge({ className = "" }: { className?: string }) {
+  const [armed, setArmed] = useState(false);
+
+  useEffect(() => {
+    const onArmed = () => setArmed(true);
+    const onDisarmed = () => setArmed(false);
+    window.addEventListener("amrit-vault-armed", onArmed);
+    window.addEventListener("amrit-vault-disarmed", onDisarmed);
+    return () => {
+      window.removeEventListener("amrit-vault-armed", onArmed);
+      window.removeEventListener("amrit-vault-disarmed", onDisarmed);
+    };
+  }, []);
+
+  const handleClick = (e: React.MouseEvent) => {
+    const success = handleTrademarkSecretTrigger();
+    if (!success) {
+      e.preventDefault();
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleClick}
+      title="Amrit Silver — Registered Trademark"
+      aria-label="Amrit Silver Registered Trademark"
+      className={`inline-flex items-center justify-center font-mono select-none transition-all cursor-default text-[10px] ${
+        armed
+          ? "text-[#FFD700] scale-125 drop-shadow-[0_0_8px_#FFD700] animate-pulse cursor-pointer bg-[#FFB800]/25 px-1 rounded border border-[#FFD700]/60"
+          : "text-muted-foreground/50 hover:text-muted-foreground"
+      } ${className}`}
+    >
+      ®
+    </button>
+  );
+}
 
 const Instagram = (p: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" {...p}>
@@ -65,7 +103,6 @@ function Index() {
     <main className="overflow-x-hidden bg-background text-foreground">
       <Nav />
       <Hero diwaliActive={diwaliActive} />
-      {diwaliActive && <DiwaliFestiveSection />}
       <Marquee />
       <Collections />
       <Craft />
@@ -90,9 +127,12 @@ function Nav() {
       }}
     >
       <div className="max-w-[1400px] mx-auto px-6 md:px-10 h-16 flex items-center justify-between">
-        <Link to="/" className="flex items-center py-1">
-          <img src={logoImg} alt="Amrit Silver Logo" className="h-12 w-auto object-contain mix-blend-screen select-none" />
-        </Link>
+        <div className="flex items-center gap-1.5 py-1">
+          <Link to="/" className="flex items-center">
+            <img src={logoImg} alt="Amrit Silver Logo" className="h-12 w-auto object-contain mix-blend-screen select-none" />
+          </Link>
+          <TrademarkGateBadge />
+        </div>
         <nav className="hidden md:flex gap-10 text-xs uppercase tracking-[0.22em]">
           <Link to="/products" className="hover:text-accent transition-colors">Collection</Link>
           <Link to="/products" className="hover:text-accent transition-colors">Products</Link>
@@ -214,121 +254,6 @@ function Hero({ diwaliActive }: { diwaliActive?: boolean }) {
       >
         Scroll
       </motion.div>
-    </section>
-  );
-}
-
-function DiwaliFestiveSection() {
-  return (
-    <section className="relative py-24 px-6 md:px-10 bg-gradient-to-b from-[#2E050E] via-[#4A0A1C] to-[#2E050E] text-[#FFFBF2] overflow-hidden border-y border-[#FFB800]/40">
-      {/* Background festive glow */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#FFB800]/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-[#E65100]/10 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="max-w-[1400px] mx-auto relative z-10">
-        <div className="text-center max-w-2xl mx-auto mb-14">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFB800]/20 border border-[#FFD700]/50 text-[#FFD700] text-xs uppercase tracking-widest font-display mb-4 shadow-sm">
-            <DiyaIcon className="w-4 h-4" />
-            <span>शुभ दीपावली उत्सव · Deepawali Heirlooms</span>
-            <DiyaIcon className="w-4 h-4" />
-          </div>
-          <h2 className="font-display text-4xl md:text-6xl text-[#FFD700] leading-tight">
-            The Festival of Lights, <br />
-            <span className="script text-[#FFFBF2] text-5xl md:text-7xl block mt-1">
-              Celebrated in Pure Silver.
-            </span>
-          </h2>
-          <p className="text-xs md:text-sm text-[#FFFBF2]/80 mt-4 leading-relaxed font-light">
-            In our 4-generation tradition, silver is the embodiment of auspicious beginnings. Celebrate Dhanteras & Deepawali with sacred deity covers, puja silver, traditional mithai, and celebratory joy.
-          </p>
-        </div>
-
-        {/* 3 Pillars of Diwali: Deepaks, Sweets, and Fireworks */}
-        <div className="grid md:grid-cols-3 gap-6 mb-12">
-          {/* Card 1: Deepaks & Sacred Deities */}
-          <div className="p-6 md:p-8 rounded-2xl bg-[#1A0308]/80 border border-[#FFB800]/30 hover:border-[#FFD700] transition-all hover:shadow-[0_8px_30px_rgba(255,184,0,0.2)] flex flex-col justify-between group">
-            <div>
-              <div className="flex items-center justify-between mb-6">
-                <DiyaIcon className="w-10 h-10 group-hover:scale-110 transition-transform" />
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#FFB800]">
-                  Puja & Devotion
-                </span>
-              </div>
-              <h3 className="font-display text-2xl text-[#FFD700] mb-3">
-                Sacred Deities & Deepaks
-              </h3>
-              <p className="text-xs text-[#FFFBF2]/75 leading-relaxed">
-                Hand-engraved Mahadev Trishul, Goddess Lakshmi, and sacred motifs in pure 925 silver — eternal devotion to carry every day and illuminate your home altar.
-              </p>
-            </div>
-            <div className="pt-6 border-t border-[#FFB800]/20 mt-6 flex items-center justify-between">
-              <span className="text-[11px] text-[#FFD700] uppercase tracking-wider font-medium">925 Sterling Silver</span>
-              <DiyaIcon className="w-4 h-4" />
-            </div>
-          </div>
-
-          {/* Card 2: Festive Sweets & Shagun */}
-          <div className="p-6 md:p-8 rounded-2xl bg-[#1A0308]/80 border border-[#FFB800]/30 hover:border-[#FFD700] transition-all hover:shadow-[0_8px_30px_rgba(255,184,0,0.2)] flex flex-col justify-between group">
-            <div>
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-1.5">
-                  <KajuKatliIcon className="w-9 h-9 group-hover:scale-110 transition-transform" />
-                  <LadooIcon className="w-8 h-8 group-hover:scale-110 transition-transform" />
-                </div>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#FFB800]">
-                  Mithai & Shagun
-                </span>
-              </div>
-              <h3 className="font-display text-2xl text-[#FFD700] mb-3">
-                Kaju Katli & Royal Sweets
-              </h3>
-              <p className="text-xs text-[#FFFBF2]/75 leading-relaxed">
-                Celebrating the timeless Indian tradition of Chandi ka Vark (pure silver leaf). Pair your bespoke phone cover with handcrafted silver coins and Diwali sweet boxes.
-              </p>
-            </div>
-            <div className="pt-6 border-t border-[#FFB800]/20 mt-6 flex items-center justify-between">
-              <span className="text-[11px] text-[#FFD700] uppercase tracking-wider font-medium">Shagun Gifting</span>
-              <KajuKatliIcon className="w-4 h-4" />
-            </div>
-          </div>
-
-          {/* Card 3: Firecrackers & Celebrations */}
-          <div className="p-6 md:p-8 rounded-2xl bg-[#1A0308]/80 border border-[#FFB800]/30 hover:border-[#FFD700] transition-all hover:shadow-[0_8px_30px_rgba(255,184,0,0.2)] flex flex-col justify-between group">
-            <div>
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-2">
-                  <AnarIcon className="w-8 h-8 group-hover:scale-110 transition-transform" />
-                  <SparklerIcon className="w-8 h-8 group-hover:scale-110 transition-transform" />
-                </div>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#FFB800]">
-                  Patakhe & Joy
-                </span>
-              </div>
-              <h3 className="font-display text-2xl text-[#FFD700] mb-3">
-                Sparklers & Anar Lights
-              </h3>
-              <p className="text-xs text-[#FFFBF2]/75 leading-relaxed">
-                Like the golden sparks of Phuljhadi and flowerpot fountains, every chiseled groove on our silver catches light and sparkles brilliantly with movement.
-              </p>
-            </div>
-            <div className="pt-6 border-t border-[#FFB800]/20 mt-6 flex items-center justify-between">
-              <span className="text-[11px] text-[#FFD700] uppercase tracking-wider font-medium">Bespoke Sparkle</span>
-              <SparklerIcon className="w-4 h-4" />
-            </div>
-          </div>
-        </div>
-
-        {/* CTA to Products */}
-        <div className="text-center">
-          <Link
-            to="/products"
-            className="inline-flex items-center gap-3 px-8 py-3.5 rounded-full bg-gradient-to-r from-[#FFB800] via-[#FFD700] to-[#FF8C00] text-[#330713] text-xs uppercase tracking-[0.25em] font-semibold hover:scale-105 transition-all shadow-[0_4px_25px_rgba(255,184,0,0.4)]"
-          >
-            <span>Explore Diwali Silver Collection</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </Link>
-        </div>
-      </div>
     </section>
   );
 }
@@ -643,21 +568,10 @@ function Footer() {
           <div className="flex items-baseline gap-2">
             <span className="font-display text-xl normal-case tracking-normal text-foreground">Amrit</span>
             <span className="script text-xl text-gold-gradient normal-case tracking-normal">Silver</span>
+            <TrademarkGateBadge className="ml-0.5" />
           </div>
           <div className="flex items-center gap-1" style={{ color: "var(--footer-copy, var(--muted-foreground))" }}>
-            <Link
-              to="/admin"
-              className="hover:text-foreground transition-colors cursor-default select-none"
-              title="Atelier Access"
-            >
-              ©
-            </Link>{" "}
-            <span>{new Date().getFullYear()} Amrit Silver — Handcrafted in India</span>
-            <Link
-              to="/admin"
-              aria-label="Atelier Access"
-              className="inline-block w-1.5 h-1.5 rounded-full bg-transparent hover:bg-accent/40 transition-colors ml-1 cursor-default"
-            />
+            <span>© {new Date().getFullYear()} Amrit Silver — Handcrafted in India</span>
           </div>
         </div>
       </div>

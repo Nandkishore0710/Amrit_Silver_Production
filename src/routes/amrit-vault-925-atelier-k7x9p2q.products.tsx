@@ -18,7 +18,7 @@ import {
   Package,
 } from "lucide-react";
 
-export const Route = createFileRoute("/admin/products")({
+export const Route = createFileRoute("/amrit-vault-925-atelier-k7x9p2q/products")({
   component: AdminProducts,
 });
 
