@@ -52,10 +52,14 @@
   --silver: oklch(0.72 0.008 90);
 
   /* Wine scale — logo background is #6B1A3A */
-  --wine:       oklch(0.37 0.13 5);   /* exact logo bg */
-  --wine-dark:  oklch(0.30 0.11 5);   /* deeper for depth */
-  --wine-light: oklch(0.44 0.12 5);   /* lighter tint for cards */
-  --wine-muted: oklch(0.50 0.09 8);   /* for muted surfaces */
+  --wine: oklch(0.37 0.13 5);
+  /* exact logo bg */
+  --wine-dark: oklch(0.30 0.11 5);
+  /* deeper for depth */
+  --wine-light: oklch(0.44 0.12 5);
+  /* lighter tint for cards */
+  --wine-muted: oklch(0.50 0.09 8);
+  /* for muted surfaces */
 
   /* Semantic tokens */
   --background: var(--wine);
@@ -82,8 +86,8 @@
   --cream: var(--wine);
 
   --shadow-elegant: 0 30px 80px -30px oklch(0.15 0.08 5 / 0.6);
-  --shadow-frame:   0 20px 60px -20px oklch(0.15 0.08 5 / 0.4);
-  --gradient-gold:  linear-gradient(135deg, var(--gold-soft, #E6CA65), var(--gold, #D4AF37));
+  --shadow-frame: 0 20px 60px -20px oklch(0.15 0.08 5 / 0.4);
+  --gradient-gold: linear-gradient(135deg, var(--gold-soft, #E6CA65), var(--gold, #D4AF37));
   --gradient-cream: radial-gradient(ellipse at 50% 0%, var(--wine-light, var(--card, #8B294F)), var(--background, #6B1A3A) 65%);
 }
 
@@ -93,17 +97,31 @@
 }
 
 @layer base {
-  * { border-color: var(--color-border); }
-  html { scroll-behavior: smooth; }
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     background-color: var(--background, #6B1A3A);
-    background-image: var(--body-bg, var(--gradient-cream));
+    background-image: radial-gradient(ellipse at 50% 0%, var(--wine-light, var(--card, #8B294F)), var(--background, #6B1A3A) 65%);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     font-weight: 300;
     letter-spacing: 0.01em;
   }
-  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
 }
 
 @utility script {
@@ -124,6 +142,7 @@
 
 @utility grain {
   position: relative;
+
   &::after {
     content: "";
     position: absolute;
@@ -140,13 +159,74 @@
 }
 
 @keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 @keyframes shimmer {
-  0%, 100% { opacity: 0.4; }
-  50% { opacity: 1; }
+
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 0.95;
+  }
+
+  25% {
+    transform: scale(1.08, 0.95) translateY(-1px) rotate(-1deg);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(0.96, 1.05) translateY(1px) rotate(1deg);
+    opacity: 0.88;
+  }
+
+  75% {
+    transform: scale(1.05, 0.98) translateY(-0.5px) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes float-up {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-90vh) scale(1.2);
+    opacity: 0;
+  }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @utility shimmer {
@@ -155,5 +235,8 @@
 
 @utility no-scrollbar {
   scrollbar-width: none;
-  &::-webkit-scrollbar { display: none; }
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }

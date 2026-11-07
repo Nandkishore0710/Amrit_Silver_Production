@@ -1,5 +1,5 @@
 /**
- * Admin Context — provides product CRUD and theme management to the admin panel.
+ * Admin Context — provides product CRUD, categories, festive mode, and theme management to the admin panel.
  */
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
 import { products as staticProducts } from "@/data/products";
@@ -12,8 +12,12 @@ import {
   deleteProduct as deleteProd,
   resetProducts,
   generateProductId,
-  ALL_CATEGORIES,
+  loadCategories,
+  addCategoryToStore,
+  deleteCategoryFromStore,
+  DEFAULT_CATEGORIES,
 } from "@/lib/product-store";
+import { isDiwaliActive, setDiwaliActive } from "@/lib/festive-store";
 import {
   type ThemeColors,
   type ThemePreset,
@@ -35,7 +39,13 @@ interface AdminContextValue {
   deleteProduct: (id: string) => void;
   resetAllProducts: () => void;
   generateId: () => string;
-  categories: Category[];
+  categories: string[];
+  addCategory: (name: string) => void;
+  deleteCategory: (name: string) => void;
+
+  // Festive Mode
+  diwaliActive: boolean;
+  toggleDiwali: (active: boolean) => void;
 
   // Theme
   currentTheme: ThemeColors;
@@ -79,6 +89,25 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const generateId = useCallback(() => generateProductId(products), [products]);
+
+  // ─── Categories ──────────────────────────────────────────────────────
+  const [categories, setCategories] = useState<string[]>(loadCategories);
+
+  const addCategory = useCallback((name: string) => {
+    setCategories((prev) => addCategoryToStore(prev, name));
+  }, []);
+
+  const deleteCategory = useCallback((name: string) => {
+    setCategories((prev) => deleteCategoryFromStore(prev, name));
+  }, []);
+
+  // ─── Festive Season ──────────────────────────────────────────────────
+  const [diwaliActive, setDiwaliActiveState] = useState<boolean>(isDiwaliActive);
+
+  const toggleDiwali = useCallback((active: boolean) => {
+    setDiwaliActiveState(active);
+    setDiwaliActive(active);
+  }, []);
 
   // ─── Theme ───────────────────────────────────────────────────────────
   const [currentTheme, setCurrentTheme] = useState<ThemeColors>(loadTheme);
@@ -145,7 +174,11 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         deleteProduct,
         resetAllProducts,
         generateId,
-        categories: ALL_CATEGORIES,
+        categories,
+        addCategory,
+        deleteCategory,
+        diwaliActive,
+        toggleDiwali,
         currentTheme,
         setColor,
         applyPreset,
@@ -166,4 +199,3 @@ export function useAdmin() {
   if (!ctx) throw new Error("useAdmin must be used inside <AdminProvider>");
   return ctx;
 }
-

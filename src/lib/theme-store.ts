@@ -244,6 +244,22 @@ export const PREMADE_THEMES: ThemePreset[] = [
     isDefault: true,
   },
   {
+    id: "diwali-festive",
+    name: "Shubh Deepawali (Festive Ruby & 24K Gold)",
+    description: "Auspicious deep ruby vermillion with shimmering 24K festive gold and warm diya flame glow.",
+    colors: buildFullPalette({
+      bg: "#3E0613",
+      bgDark: "#26030B",
+      card: "#580A1F",
+      fg: "#FFFBF2",
+      fgMuted: "#FDE68A",
+      accent: "#FFB800",
+      accentSoft: "#FDE047",
+      border: "rgba(255, 184, 0, 0.28)",
+      collectionCardBg: "#FFFFFF",
+    }),
+  },
+  {
     id: "midnight-sapphire",
     name: "Midnight Sapphire",
     description: "Deep luxury midnight blue with glowing champagne gold.",
@@ -472,11 +488,13 @@ export function loadTheme(): ThemeColors {
 export function saveTheme(colors: ThemeColors): void {
   if (typeof window === "undefined") return;
   localStorage.setItem(THEME_KEY, JSON.stringify(colors));
+  window.dispatchEvent(new CustomEvent("amrit-theme-change", { detail: colors }));
 }
 
 export function resetTheme(): ThemeColors {
   if (typeof window === "undefined") return { ...DEFAULT_THEME };
   localStorage.removeItem(THEME_KEY);
+  window.dispatchEvent(new CustomEvent("amrit-theme-change", { detail: DEFAULT_THEME }));
   return { ...DEFAULT_THEME };
 }
 

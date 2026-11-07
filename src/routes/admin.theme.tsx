@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useAdmin } from "@/lib/admin-context";
 import { useState } from "react";
+import { DiyaIcon, KajuKatliIcon, LadooIcon, AnarIcon, SparklerIcon } from "@/components/DiwaliLayer";
 import {
   COMPONENT_SECTIONS,
   type ThemeColors,
@@ -626,6 +627,8 @@ function AdminTheme() {
     customThemes,
     saveCurrentAsCustom,
     deleteCustomTheme,
+    diwaliActive,
+    toggleDiwali,
   } = useAdmin();
 
   const [activeSectionId, setActiveSectionId] = useState<string>("nav");
@@ -740,8 +743,74 @@ function AdminTheme() {
           </div>
         </div>
 
-        {/* ─── Sidebar: Presets & Custom Themes ───────────────────────────── */}
+        {/* ─── Sidebar: Festive & Presets & Custom Themes ───────────────────────────── */}
         <div className="space-y-6">
+          {/* Festive Diwali Season Mode Card */}
+          <div className="relative overflow-hidden rounded-2xl border border-[#FFB800]/50 p-5 space-y-4 shadow-lg bg-gradient-to-br from-[#4A0A1C] via-[#330713] to-[#1F040B] text-[#FFFBF2]">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <DiyaIcon className="w-6 h-6" />
+                <div>
+                  <h3 className="font-display text-lg text-[#FFD700] font-semibold leading-tight">
+                    Diwali Festive Mode
+                  </h3>
+                  <span className="text-[10px] text-[#FFB800]/80 uppercase tracking-widest font-mono">
+                    Seasonal Layer · {diwaliActive ? "Active" : "Inactive"}
+                  </span>
+                </div>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={diwaliActive}
+                  onChange={(e) => toggleDiwali(e.target.checked)}
+                  className="sr-only peer"
+                />
+                <div className="w-11 h-6 bg-white/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#FFD700] after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FF9800]"></div>
+              </label>
+            </div>
+
+            {/* Elements Showcase: Deepaks, Sweets, and Crackers */}
+            <div className="flex items-center justify-around py-2.5 px-3 rounded-xl bg-black/30 border border-[#FFB800]/25">
+              <div className="flex flex-col items-center gap-1" title="Deepaks / Diyas">
+                <DiyaIcon className="w-5 h-5" />
+                <span className="text-[9px] text-[#FFD700] font-mono">Deepak</span>
+              </div>
+              <div className="flex flex-col items-center gap-1" title="Kaju Katli with Silver Vark">
+                <KajuKatliIcon className="w-5 h-5" />
+                <span className="text-[9px] text-[#FFD700] font-mono">Kaju Katli</span>
+              </div>
+              <div className="flex flex-col items-center gap-1" title="Motichoor Ladoo">
+                <LadooIcon className="w-5 h-5" />
+                <span className="text-[9px] text-[#FFD700] font-mono">Ladoo</span>
+              </div>
+              <div className="flex flex-col items-center gap-1" title="Anar Fountain">
+                <AnarIcon className="w-5 h-5" />
+                <span className="text-[9px] text-[#FFD700] font-mono">Anar</span>
+              </div>
+              <div className="flex flex-col items-center gap-1" title="Phuljhadi Sparkler">
+                <SparklerIcon className="w-5 h-5" />
+                <span className="text-[9px] text-[#FFD700] font-mono">Sparkler</span>
+              </div>
+            </div>
+
+            <p className="text-xs text-[#FFFBF2]/80 leading-relaxed">
+              Adds deepaks (oil lamps), traditional sweets (Kaju Katli in chandi vark & Motichoor Ladoo), celebratory firecrackers (Anar & Sparklers), and floating night embers across the whole site.
+            </p>
+
+            <button
+              onClick={() => {
+                toggleDiwali(true);
+                const diwaliPreset = premadeThemes.find((t) => t.id === "diwali-festive");
+                if (diwaliPreset) applyPreset(diwaliPreset);
+              }}
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-medium uppercase tracking-wider bg-gradient-to-r from-[#FFB800] to-[#FF8C00] text-[#330713] hover:from-[#FFD700] hover:to-[#FFA500] transition-all shadow-md active:scale-[0.98]"
+            >
+              <DiyaIcon className="w-4 h-4" />
+              Apply Diwali Theme + Layer
+            </button>
+          </div>
+
           {/* Premade Presets */}
           <div className="bg-card rounded-2xl border border-border/70 p-5 space-y-4 shadow-sm">
             <div className="flex items-center gap-2">

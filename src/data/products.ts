@@ -1,4 +1,4 @@
-﻿// ─── 4-angle imports ─────────────────────────────────────────────────────────
+// ─── 4-angle imports ─────────────────────────────────────────────────────────
 import deity1 from "@/assets/products/deity_1.jpg";
 import deity2 from "@/assets/products/deity_2.jpg";
 import deity3 from "@/assets/products/deity_3.jpg";
@@ -100,7 +100,7 @@ import prod23_2 from "@/assets/products/prod23_2.jpg";
 import prod23_3 from "@/assets/products/prod23_3.jpg";
 import prod23_4 from "@/assets/products/prod23_4.jpg";
 
-export type Category = "Deities" | "Spirit Animals" | "Monograms" | "Patterns" | "Embroidery";
+export type Category = "Deities" | "Spirit Animals" | "Monograms" | "Patterns" | "Embroidery" | (string & {});
 
 export type Product = {
   id: string;

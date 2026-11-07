@@ -13,6 +13,9 @@ import {
   Image as ImageIcon,
   ChevronDown,
   Upload,
+  FolderPlus,
+  Tag,
+  Package,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/products")({
@@ -24,10 +27,10 @@ type ModalMode = "closed" | "add" | "edit";
 interface ProductForm {
   name: string;
   device: string;
-  category: Category;
+  category: string;
   price: string;
   blurb: string;
-  imageUrls: string; // comma-separated URLs
+  imageUrls: string; // comma-separated URLs or base64
 }
 
 const emptyForm: ProductForm = {
@@ -47,15 +50,23 @@ function AdminProducts() {
     deleteProduct,
     resetAllProducts,
     categories,
+    addCategory,
+    deleteCategory,
   } = useAdmin();
 
   const [search, setSearch] = useState("");
-  const [filterCat, setFilterCat] = useState<Category | "All">("All");
+  const [filterCat, setFilterCat] = useState<string>("All");
   const [modalMode, setModalMode] = useState<ModalMode>("closed");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<ProductForm>(emptyForm);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [resetConfirm, setResetConfirm] = useState(false);
+
+  // Category Management Modal state
+  const [catModalOpen, setCatModalOpen] = useState(false);
+  const [newCatInput, setNewCatInput] = useState("");
+  const [inlineCatInput, setInlineCatInput] = useState("");
+  const [showInlineCat, setShowInlineCat] = useState(false);
 
   // Filter & search
   const filtered = products.filter((p) => {
@@ -70,8 +81,13 @@ function AdminProducts() {
 
   // Open add modal
   const openAdd = () => {
-    setForm(emptyForm);
+    setForm({
+      ...emptyForm,
+      category: categories[0] || "Deities",
+    });
     setEditingId(null);
+    setShowInlineCat(false);
+    setInlineCatInput("");
     setModalMode("add");
   };
 
@@ -86,21 +102,30 @@ function AdminProducts() {
       imageUrls: p.images.join(", "),
     });
     setEditingId(p.id);
+    setShowInlineCat(false);
+    setInlineCatInput("");
     setModalMode("edit");
   };
 
-  // Save
+  // Save Product
   const handleSave = () => {
     const images = form.imageUrls
       .split(",")
       .map((u) => u.trim())
       .filter(Boolean);
 
+    const productCategory = form.category.trim() || categories[0] || "Deities";
+
+    // If new category was used, make sure it's in the store
+    if (productCategory && !categories.includes(productCategory)) {
+      addCategory(productCategory);
+    }
+
     if (modalMode === "add") {
       addProduct({
         name: form.name,
         device: form.device,
-        category: form.category,
+        category: productCategory as Category,
         price: form.price,
         img: images[0] || "",
         images: images,
@@ -110,7 +135,7 @@ function AdminProducts() {
       updateProduct(editingId, {
         name: form.name,
         device: form.device,
-        category: form.category,
+        category: productCategory as Category,
         price: form.price,
         img: images[0] || "",
         images: images,
@@ -120,13 +145,19 @@ function AdminProducts() {
     setModalMode("closed");
   };
 
-  // Delete
+  // Delete Product
   const confirmDelete = (id: string) => {
     deleteProduct(id);
     setDeleteConfirm(null);
   };
 
-  // Image Upload handler
+  // Reset all
+  const confirmReset = () => {
+    resetAllProducts();
+    setResetConfirm(false);
+  };
+
+  // File upload handler
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
@@ -158,10 +189,22 @@ function AdminProducts() {
     setForm((prev) => ({ ...prev, imageUrls: updated.join(", ") }));
   };
 
-  // Reset
-  const confirmReset = () => {
-    resetAllProducts();
-    setResetConfirm(false);
+  // Add Category from modal
+  const handleAddCategoryModal = () => {
+    const trimmed = newCatInput.trim();
+    if (!trimmed) return;
+    addCategory(trimmed);
+    setNewCatInput("");
+  };
+
+  // Add Category inline from product modal
+  const handleAddCategoryInline = () => {
+    const trimmed = inlineCatInput.trim();
+    if (!trimmed) return;
+    addCategory(trimmed);
+    setForm((prev) => ({ ...prev, category: trimmed }));
+    setInlineCatInput("");
+    setShowInlineCat(false);
   };
 
   return (
@@ -169,12 +212,19 @@ function AdminProducts() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-3xl text-foreground">Products</h2>
+          <h2 className="font-display text-3xl text-foreground">Products & Categories</h2>
           <p className="text-muted-foreground text-sm mt-1">
-            {products.length} products · {filtered.length} shown
+            {products.length} products · {categories.length} categories · {filtered.length} shown
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => setCatModalOpen(true)}
+            className="flex items-center gap-2 px-4 py-2 rounded-md text-sm border border-border/60 text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-colors"
+          >
+            <Tag size={16} />
+            Manage Categories
+          </button>
           <button
             onClick={() => setResetConfirm(true)}
             className="flex items-center gap-2 px-4 py-2 rounded-md text-sm border border-border/60 text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-colors"
@@ -210,10 +260,10 @@ function AdminProducts() {
         <div className="relative">
           <select
             value={filterCat}
-            onChange={(e) => setFilterCat(e.target.value as Category | "All")}
+            onChange={(e) => setFilterCat(e.target.value)}
             className="appearance-none pl-4 pr-10 py-2.5 rounded-md bg-card border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring cursor-pointer"
           >
-            <option value="All">All Categories</option>
+            <option value="All">All Categories ({categories.length})</option>
             {categories.map((c) => (
               <option key={c} value={c}>
                 {c}
@@ -227,60 +277,62 @@ function AdminProducts() {
         </div>
       </div>
 
-      {/* Product grid */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      {/* Products Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {filtered.map((p) => (
           <div
             key={p.id}
-            className="bg-card rounded-lg border border-border/60 overflow-hidden group"
+            className="group relative bg-card rounded-xl border border-border/60 overflow-hidden hover:border-accent/60 transition-all hover:shadow-lg flex flex-col"
           >
             {/* Image */}
-            <div className="aspect-square bg-secondary/30 relative overflow-hidden">
+            <div className="relative aspect-[4/5] bg-background/50 overflow-hidden flex items-center justify-center">
               {p.img ? (
                 <img
                   src={p.img}
                   alt={p.name}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain p-4 group-hover:scale-105 transition-transform duration-500"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center">
-                  <ImageIcon size={40} className="text-muted-foreground/40" />
+                <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                  <ImageIcon size={32} />
+                  <span className="text-xs">No image</span>
                 </div>
               )}
-              {/* Hover actions */}
-              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+              <span className="absolute top-2 left-2 text-[10px] tracking-widest uppercase bg-background/80 backdrop-blur-sm px-2 py-0.5 rounded font-mono text-muted-foreground">
+                {p.id}
+              </span>
+              <span className="absolute top-2 right-2 text-[10px] tracking-wider uppercase bg-accent/20 text-accent backdrop-blur-sm px-2 py-0.5 rounded font-mono">
+                {p.category}
+              </span>
+
+              {/* Actions Overlay */}
+              <div className="absolute inset-0 bg-background/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                 <button
                   onClick={() => openEdit(p)}
-                  className="p-2 rounded-full bg-card/90 text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
-                  title="Edit"
+                  className="p-2.5 rounded-full bg-accent text-accent-foreground hover:bg-accent/90 transition-colors shadow-md"
+                  title="Edit product"
                 >
                   <Pencil size={16} />
                 </button>
                 <button
                   onClick={() => setDeleteConfirm(p.id)}
-                  className="p-2 rounded-full bg-card/90 text-foreground hover:bg-destructive hover:text-foreground transition-colors"
-                  title="Delete"
+                  className="p-2.5 rounded-full bg-destructive text-foreground hover:bg-destructive/90 transition-colors shadow-md"
+                  title="Delete product"
                 >
                   <Trash2 size={16} />
                 </button>
               </div>
             </div>
 
-            {/* Details */}
-            <div className="p-4 space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-muted-foreground font-mono">
-                  {p.id}
-                </span>
-                <span className="text-xs px-2 py-0.5 rounded bg-secondary text-secondary-foreground">
-                  {p.category}
-                </span>
+            {/* Info */}
+            <div className="p-4 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 className="font-display text-lg text-foreground truncate">
+                  {p.name}
+                </h3>
+                <p className="text-xs text-muted-foreground">{p.device}</p>
               </div>
-              <h3 className="font-display text-lg text-foreground truncate">
-                {p.name}
-              </h3>
-              <p className="text-xs text-muted-foreground">{p.device}</p>
-              <p className="text-sm text-accent font-medium">{p.price}</p>
+              <p className="text-sm text-accent font-medium mt-2">{p.price}</p>
             </div>
           </div>
         ))}
@@ -289,18 +341,120 @@ function AdminProducts() {
       {filtered.length === 0 && (
         <div className="text-center py-20">
           <Package size={48} className="mx-auto text-muted-foreground/40 mb-4" />
-          <p className="text-muted-foreground">No products found.</p>
+          <p className="text-muted-foreground">No products found in this category.</p>
         </div>
       )}
 
-      {/* ─── Add/Edit Modal ─────────────────────────────────────────────── */}
+      {/* ─── Manage Categories Modal ─────────────────────────────────────── */}
+      {catModalOpen && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            onClick={() => setCatModalOpen(false)}
+          />
+          <div className="relative w-full max-w-md bg-card rounded-2xl border border-border/80 shadow-2xl overflow-hidden">
+            <div className="bg-card border-b border-border/60 px-6 py-4 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Tag size={18} className="text-accent" />
+                <h3 className="font-display text-xl text-foreground">
+                  Manage Categories
+                </h3>
+              </div>
+              <button
+                onClick={() => setCatModalOpen(false)}
+                className="p-1 rounded hover:bg-secondary/50 text-muted-foreground"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-5">
+              {/* Add New Category Input */}
+              <div>
+                <label className="block text-xs uppercase tracking-[0.2em] text-muted-foreground mb-2">
+                  Create New Category
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={newCatInput}
+                    onChange={(e) => setNewCatInput(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleAddCategoryModal()}
+                    placeholder="e.g. Rudraksha, Pendants, Rings..."
+                    className="flex-1 px-4 py-2.5 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                  />
+                  <button
+                    onClick={handleAddCategoryModal}
+                    disabled={!newCatInput.trim()}
+                    className="flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-accent text-accent-foreground font-medium text-xs uppercase tracking-wider hover:bg-accent/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <Plus size={14} /> Add
+                  </button>
+                </div>
+              </div>
+
+              {/* Category List */}
+              <div className="space-y-2">
+                <label className="block text-xs uppercase tracking-[0.2em] text-muted-foreground">
+                  Existing Categories ({categories.length})
+                </label>
+                <div className="max-h-64 overflow-y-auto space-y-2 pr-1">
+                  {categories.map((c) => {
+                    const count = products.filter((p) => p.category === c).length;
+                    return (
+                      <div
+                        key={c}
+                        className="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-background/60 border border-border/50 text-sm"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="text-foreground font-medium">{c}</span>
+                          <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">
+                            {count} {count === 1 ? "item" : "items"}
+                          </span>
+                        </div>
+                        <button
+                          onClick={() => {
+                            if (categories.length <= 1) {
+                              alert("You must keep at least one category.");
+                              return;
+                            }
+                            if (count > 0 && !confirm(`This category has ${count} product(s). Are you sure you want to delete it?`)) {
+                              return;
+                            }
+                            deleteCategory(c);
+                          }}
+                          className="p-1.5 rounded text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                          title={`Delete ${c}`}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-card border-t border-border/60 px-6 py-3 flex justify-end">
+              <button
+                onClick={() => setCatModalOpen(false)}
+                className="px-4 py-2 rounded-lg text-xs font-medium uppercase tracking-wider bg-secondary text-foreground hover:bg-secondary/80 transition-colors"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ─── Add/Edit Product Modal ─────────────────────────────────────── */}
       {modalMode !== "closed" && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
           <div
-            className="absolute inset-0 bg-black/60"
+            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
             onClick={() => setModalMode("closed")}
           />
-          <div className="relative w-full max-w-lg bg-card rounded-lg border border-border/60 shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="relative w-full max-w-lg bg-card rounded-2xl border border-border/70 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-card border-b border-border/60 px-6 py-4 flex items-center justify-between">
               <h3 className="font-display text-xl text-foreground">
                 {modalMode === "add" ? "Add Product" : "Edit Product"}
@@ -325,7 +479,7 @@ function AdminProducts() {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, name: e.target.value }))
                   }
-                  className="w-full px-4 py-2.5 rounded-md bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                  className="w-full px-4 py-2.5 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring"
                   placeholder="e.g. Mahadev Trishul"
                 />
               </div>
@@ -333,7 +487,7 @@ function AdminProducts() {
               {/* Device */}
               <div>
                 <label className="block text-xs uppercase tracking-[0.2em] text-muted-foreground mb-2">
-                  Device
+                  Device / Model
                 </label>
                 <input
                   type="text"
@@ -341,32 +495,64 @@ function AdminProducts() {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, device: e.target.value }))
                   }
-                  className="w-full px-4 py-2.5 rounded-md bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring"
-                  placeholder="e.g. iPhone 16 Pro Max"
+                  className="w-full px-4 py-2.5 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                  placeholder="e.g. iPhone 16 Pro Max, Samsung S24 Ultra"
                 />
               </div>
 
-              {/* Category */}
+              {/* Category with Inline New Category option */}
               <div>
-                <label className="block text-xs uppercase tracking-[0.2em] text-muted-foreground mb-2">
-                  Category
-                </label>
-                <select
-                  value={form.category}
-                  onChange={(e) =>
-                    setForm((f) => ({
-                      ...f,
-                      category: e.target.value as Category,
-                    }))
-                  }
-                  className="w-full px-4 py-2.5 rounded-md bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring"
-                >
-                  {categories.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-xs uppercase tracking-[0.2em] text-muted-foreground">
+                    Category
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setShowInlineCat(!showInlineCat)}
+                    className="text-xs text-accent hover:underline flex items-center gap-1"
+                  >
+                    <FolderPlus size={13} />
+                    {showInlineCat ? "Pick Existing" : "+ New Category"}
+                  </button>
+                </div>
+
+                {showInlineCat ? (
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={inlineCatInput}
+                      onChange={(e) => setInlineCatInput(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && handleAddCategoryInline()}
+                      placeholder="Type new category..."
+                      className="flex-1 px-4 py-2.5 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddCategoryInline}
+                      disabled={!inlineCatInput.trim()}
+                      className="px-3 py-2 rounded-lg bg-accent text-accent-foreground text-xs uppercase tracking-wider font-medium hover:bg-accent/90"
+                    >
+                      Save
+                    </button>
+                  </div>
+                ) : (
+                  <select
+                    value={form.category}
+                    onChange={(e) =>
+                      setForm((f) => ({
+                        ...f,
+                        category: e.target.value,
+                      }))
+                    }
+                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring cursor-pointer"
+                  >
+                    {categories.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
 
               {/* Price */}
@@ -380,7 +566,7 @@ function AdminProducts() {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, price: e.target.value }))
                   }
-                  className="w-full px-4 py-2.5 rounded-md bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                  className="w-full px-4 py-2.5 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring"
                   placeholder="e.g. ₹5,999"
                 />
               </div>
@@ -388,7 +574,7 @@ function AdminProducts() {
               {/* Blurb */}
               <div>
                 <label className="block text-xs uppercase tracking-[0.2em] text-muted-foreground mb-2">
-                  Description
+                  Artisan Description
                 </label>
                 <textarea
                   value={form.blurb}
@@ -396,43 +582,91 @@ function AdminProducts() {
                     setForm((f) => ({ ...f, blurb: e.target.value }))
                   }
                   rows={3}
-                  className="w-full px-4 py-2.5 rounded-md bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring resize-none"
-                  placeholder="Brief description of the product..."
+                  className="w-full px-4 py-2.5 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring resize-none"
+                  placeholder="Handcrafted sterling silver cover with bespoke details..."
                 />
               </div>
 
-              {/* Image URLs */}
-              <div>
-                <label className="block text-xs uppercase tracking-[0.2em] text-muted-foreground mb-2">
-                  Image URLs (comma separated)
+              {/* Image Upload & URLs */}
+              <div className="space-y-3">
+                <label className="block text-xs uppercase tracking-[0.2em] text-muted-foreground">
+                  Images (Upload or Paste URLs)
                 </label>
-                <textarea
-                  value={form.imageUrls}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, imageUrls: e.target.value }))
-                  }
-                  rows={3}
-                  className="w-full px-4 py-2.5 rounded-md bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring resize-none font-mono text-xs"
-                  placeholder="https://example.com/img1.jpg, https://example.com/img2.jpg"
-                />
-                <p className="text-xs text-muted-foreground mt-1">
-                  Paste image URLs separated by commas. First image is the
-                  thumbnail.
-                </p>
+
+                {/* Upload Button */}
+                <label className="flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-border/70 hover:border-accent/70 rounded-xl cursor-pointer bg-background/50 transition-colors">
+                  <Upload size={16} className="text-accent" />
+                  <span className="text-xs text-foreground font-medium">
+                    Upload from Device (PNG, JPG)
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleFileUpload}
+                    className="hidden"
+                  />
+                </label>
+
+                {/* Direct URLs Textarea */}
+                <div>
+                  <textarea
+                    value={form.imageUrls}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, imageUrls: e.target.value }))
+                    }
+                    rows={2}
+                    className="w-full px-4 py-2 rounded-lg bg-background border border-border/60 text-foreground text-xs font-mono focus:outline-none focus:ring-1 focus:ring-ring resize-none"
+                    placeholder="https://images.unsplash.com/... or data:image/..."
+                  />
+                  <p className="text-[11px] text-muted-foreground mt-1">
+                    Multiple images can be separated by commas.
+                  </p>
+                </div>
+
+                {/* Thumbnail Previews */}
+                {form.imageUrls && (
+                  <div className="flex flex-wrap gap-2 pt-2">
+                    {form.imageUrls
+                      .split(",")
+                      .map((u) => u.trim())
+                      .filter(Boolean)
+                      .map((imgUrl, idx) => (
+                        <div
+                          key={idx}
+                          className="relative w-14 h-14 rounded-lg border border-border/60 overflow-hidden group bg-background"
+                        >
+                          <img
+                            src={imgUrl}
+                            alt=""
+                            className="w-full h-full object-contain p-1"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => removeImageAt(idx)}
+                            className="absolute top-0.5 right-0.5 bg-black/80 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                            title="Remove image"
+                          >
+                            <X size={10} />
+                          </button>
+                        </div>
+                      ))}
+                  </div>
+                )}
               </div>
             </div>
 
             <div className="sticky bottom-0 bg-card border-t border-border/60 px-6 py-4 flex justify-end gap-3">
               <button
                 onClick={() => setModalMode("closed")}
-                className="px-4 py-2 rounded-md text-sm border border-border/60 text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-colors"
+                className="px-4 py-2 rounded-lg text-sm border border-border/60 text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSave}
                 disabled={!form.name.trim()}
-                className="flex items-center gap-2 px-5 py-2 rounded-md text-sm bg-accent text-accent-foreground hover:bg-accent/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 px-5 py-2 rounded-lg text-sm bg-accent text-accent-foreground font-medium hover:bg-accent/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Save size={16} />
                 {modalMode === "add" ? "Add Product" : "Save Changes"}
@@ -442,14 +676,14 @@ function AdminProducts() {
         </div>
       )}
 
-      {/* ─── Delete Confirm ─────────────────────────────────────────────── */}
+      {/* ─── Delete Product Confirmation Modal ──────────────────────────── */}
       {deleteConfirm && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
           <div
-            className="absolute inset-0 bg-black/60"
+            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
             onClick={() => setDeleteConfirm(null)}
           />
-          <div className="relative w-full max-w-sm bg-card rounded-lg border border-border/60 p-6 space-y-4">
+          <div className="relative w-full max-w-sm bg-card rounded-xl border border-border/60 p-6 space-y-4">
             <h3 className="font-display text-xl text-foreground">
               Delete Product?
             </h3>
@@ -458,7 +692,7 @@ function AdminProducts() {
               <strong>
                 {products.find((p) => p.id === deleteConfirm)?.name}
               </strong>{" "}
-              from the store. This action cannot be undone.
+              from the store.
             </p>
             <div className="flex justify-end gap-3">
               <button
@@ -478,20 +712,19 @@ function AdminProducts() {
         </div>
       )}
 
-      {/* ─── Reset Confirm ──────────────────────────────────────────────── */}
+      {/* ─── Reset Everything Confirmation Modal ───────────────────────── */}
       {resetConfirm && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
           <div
-            className="absolute inset-0 bg-black/60"
+            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
             onClick={() => setResetConfirm(false)}
           />
-          <div className="relative w-full max-w-sm bg-card rounded-lg border border-border/60 p-6 space-y-4">
+          <div className="relative w-full max-w-sm bg-card rounded-xl border border-border/60 p-6 space-y-4">
             <h3 className="font-display text-xl text-foreground">
               Reset All Products?
             </h3>
             <p className="text-sm text-muted-foreground">
-              This will restore all products to their original state from the
-              codebase. Any products you added or changes you made will be lost.
+              This will restore all products to their original catalog.
             </p>
             <div className="flex justify-end gap-3">
               <button
@@ -513,4 +746,3 @@ function AdminProducts() {
     </div>
   );
 }
-

@@ -1,5 +1,5 @@
 /**
- * Product Store — localStorage-backed CRUD for products.
+ * Product Store — localStorage-backed CRUD for products and categories.
  * Initializes from the static products.ts data on first use.
  * Seamless fallback to static data if running during SSR or on clean browser.
  */
@@ -8,9 +8,54 @@ import { products as staticProducts, type Product, type Category } from "@/data/
 
 const PRODUCTS_KEY = "amrit-admin-products";
 const INIT_FLAG_KEY = "amrit-admin-products-initialized";
+const CATEGORIES_KEY = "amrit-admin-categories";
 
 export type { Product, Category };
 
+export const DEFAULT_CATEGORIES: string[] = [
+  "Deities",
+  "Spirit Animals",
+  "Monograms",
+  "Patterns",
+  "Embroidery",
+];
+
+// ─── Categories ──────────────────────────────────────────────────────────────
+export function loadCategories(): string[] {
+  if (typeof window === "undefined") return [...DEFAULT_CATEGORIES];
+  try {
+    const stored = localStorage.getItem(CATEGORIES_KEY);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {}
+  return [...DEFAULT_CATEGORIES];
+}
+
+export function saveCategories(categories: string[]): void {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories));
+  window.dispatchEvent(new CustomEvent("amrit-categories-change", { detail: categories }));
+}
+
+export function addCategoryToStore(current: string[], newCat: string): string[] {
+  const trimmed = newCat.trim();
+  if (!trimmed || current.includes(trimmed)) return current;
+  const updated = [...current, trimmed];
+  saveCategories(updated);
+  return updated;
+}
+
+export function deleteCategoryFromStore(current: string[], catToDelete: string): string[] {
+  const updated = current.filter((c) => c !== catToDelete);
+  saveCategories(updated);
+  return updated;
+}
+
+export const ALL_CATEGORIES = DEFAULT_CATEGORIES;
+
+// ─── Products ────────────────────────────────────────────────────────────────
 export function loadProducts(fallback: Product[] = staticProducts): Product[] {
   if (typeof window === "undefined") return [...fallback];
   try {
@@ -64,6 +109,7 @@ export function resetProducts(): void {
   if (typeof window === "undefined") return;
   localStorage.removeItem(PRODUCTS_KEY);
   localStorage.removeItem(INIT_FLAG_KEY);
+  localStorage.removeItem(CATEGORIES_KEY);
 }
 
 export function generateProductId(products: Product[]): string {
@@ -73,11 +119,3 @@ export function generateProductId(products: Product[]): string {
   }, 0);
   return `AS-${String(maxNum + 1).padStart(2, "0")}`;
 }
-
-export const ALL_CATEGORIES: Category[] = [
-  "Deities",
-  "Spirit Animals",
-  "Monograms",
-  "Patterns",
-  "Embroidery",
-];

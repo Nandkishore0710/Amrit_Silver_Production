@@ -113,6 +113,11 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("amrit-admin-theme-v3");if(t){var c=JSON.parse(t);var r=document.documentElement;for(var k in c){if(c[k])r.style.setProperty("--"+k,c[k]);}}}catch(e){}})();`,
+          }}
+        />
         <HeadContent />
       </head>
       <body>
@@ -126,14 +131,23 @@ function RootShell({ children }: { children: ReactNode }) {
 import { Toaster } from "@/components/ui/sonner";
 import { CartProvider } from "@/lib/cart";
 import { loadTheme, applyThemeToDOM } from "@/lib/theme-store";
+import { DiwaliLayer } from "@/components/DiwaliLayer";
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   useEffect(() => {
     // Apply saved theme customizations on initial load
-    const savedTheme = loadTheme();
-    applyThemeToDOM(savedTheme);
+    const syncTheme = () => {
+      const savedTheme = loadTheme();
+      applyThemeToDOM(savedTheme);
+    };
+
+    syncTheme();
+
+    // Listen for live theme changes from other tabs or admin panel
+    window.addEventListener("amrit-theme-change", syncTheme);
+    window.addEventListener("storage", syncTheme);
 
     // Secret shortcut: Ctrl+Shift+A (or Cmd+Shift+A) navigates directly to admin
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -143,12 +157,17 @@ function RootComponent() {
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("amrit-theme-change", syncTheme);
+      window.removeEventListener("storage", syncTheme);
+    };
   }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
       <CartProvider>
+        <DiwaliLayer />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
         <Toaster />

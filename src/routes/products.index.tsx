@@ -6,7 +6,9 @@ import { ArrowUpRight, ArrowLeft, ShoppingBag } from "lucide-react";
 import craftImg from "@/assets/craft-hands.jpg";
 import logoImg from "@/assets/logo.png";
 import { products, type Product } from "@/data/products";
-import { getLiveProducts } from "@/lib/product-store";
+import { getLiveProducts, loadCategories, DEFAULT_CATEGORIES } from "@/lib/product-store";
+import { isDiwaliActive } from "@/lib/festive-store";
+import { DiyaIcon, KajuKatliIcon, SparklerIcon } from "@/components/DiwaliLayer";
 
 export const Route = createFileRoute("/products/")({
   head: () => ({
@@ -20,37 +22,65 @@ export const Route = createFileRoute("/products/")({
   component: Products,
 });
 
-const filters = ["All", "Deities", "Spirit Animals", "Monograms", "Embroidery"] as const;
-
 function Products() {
-  const [productList, setProductList] = useState<Product[]>(() => getLiveProducts());
-  const [active, setActive] = useState<(typeof filters)[number]>("All");
+  const [productList, setProductList] = useState<Product[]>(products);
+  const [categories, setCategories] = useState<string[]>(DEFAULT_CATEGORIES);
+  const [active, setActive] = useState<string>("All");
 
   useEffect(() => {
     setProductList(getLiveProducts());
+    setCategories(loadCategories());
+
+    const handleUpdate = () => {
+      setProductList(getLiveProducts());
+      setCategories(loadCategories());
+    };
+
+    const handleCatUpdate = (e: Event) => {
+      const custom = e as CustomEvent<string[]>;
+      if (custom.detail) setCategories(custom.detail);
+      else setCategories(loadCategories());
+    };
+
+    window.addEventListener("amrit-products-change", handleUpdate);
+    window.addEventListener("amrit-categories-change", handleCatUpdate);
+    window.addEventListener("storage", handleUpdate);
+    return () => {
+      window.removeEventListener("amrit-products-change", handleUpdate);
+      window.removeEventListener("amrit-categories-change", handleCatUpdate);
+      window.removeEventListener("storage", handleUpdate);
+    };
   }, []);
 
+  const allFilters = ["All", ...categories];
   const filtered = active === "All" ? productList : productList.filter((p) => p.category === active);
 
   return (
     <main
-      className="overflow-x-hidden text-foreground"
-      style={{ backgroundColor: "var(--catalog-bg, var(--background))" }}
+      className="min-h-screen overflow-x-hidden text-foreground"
+      style={{
+        backgroundColor: "var(--catalog-bg, var(--background))",
+        color: "var(--foreground)",
+      }}
     >
       <ProductsNav />
       <ProductsHero />
       <section className="max-w-[1400px] mx-auto px-6 md:px-10 pb-28">
+        {/* Sticky Filter Bar */}
         <div
-          className="sticky top-16 z-30 -mx-6 md:-mx-10 px-6 md:px-10 py-5 backdrop-blur-md border-b border-border/60 mb-12 md:mb-16"
-          style={{ backgroundColor: "var(--nav-bg, rgba(107, 26, 58, 0.85))" }}
+          className="sticky top-16 z-30 -mx-6 md:-mx-10 px-6 md:px-10 py-5 backdrop-blur-md border-b mb-12 md:mb-16 transition-colors"
+          style={{
+            backgroundColor: "var(--nav-bg, var(--background))",
+            borderColor: "var(--border, rgba(255, 255, 255, 0.15))",
+          }}
         >
           <div className="flex gap-3 md:gap-6 overflow-x-auto no-scrollbar">
-            {filters.map((f) => (
+            {allFilters.map((f) => (
               <button
                 key={f}
                 onClick={() => setActive(f)}
                 className={`shrink-0 text-[11px] md:text-xs uppercase tracking-[0.28em] pb-1 border-b transition-colors ${
-                  active === f ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+                  active === f ? "border-foreground text-foreground font-medium" : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
                 style={{
                   color: active === f ? "var(--catalog-filter-active, var(--foreground))" : "var(--catalog-filter-inactive, var(--muted-foreground))",
@@ -73,7 +103,10 @@ function Products() {
         </motion.div>
 
         {filtered.length === 0 && (
-          <p className="text-center text-muted-foreground py-20">No pieces in this world yet.</p>
+          <div className="text-center py-20">
+            <p className="text-muted-foreground font-display text-xl">No pieces in this collection yet.</p>
+            <p className="text-xs text-muted-foreground mt-2">Select "All" to browse all handcrafted covers.</p>
+          </div>
         )}
       </section>
 
@@ -88,22 +121,59 @@ function ProductsNav() {
       initial={{ y: -30, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-background/70 border-b border-border/60"
+      className="fixed top-0 inset-x-0 z-50 backdrop-blur-md border-b transition-colors"
+      style={{
+        backgroundColor: "var(--nav-bg, var(--background))",
+        borderColor: "var(--nav-border, var(--border))",
+        color: "var(--nav-text, var(--foreground))",
+      }}
     >
       <div className="max-w-[1400px] mx-auto px-6 md:px-10 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center py-1">
           <img src={logoImg} alt="Amrit Silver Logo" className="h-12 w-auto object-contain mix-blend-screen select-none" />
         </Link>
         <nav className="hidden md:flex gap-10 text-xs uppercase tracking-[0.22em]">
-          <Link to="/" className="hover:text-accent transition-colors">Home</Link>
-          <Link to="/products" className="hover:text-accent transition-colors" activeProps={{ className: "text-accent" }}>Covers</Link>
-          <Link to="/" hash="craft" className="hover:text-accent transition-colors">Craft</Link>
-          <Link to="/" hash="contact" className="hover:text-accent transition-colors">Contact</Link>
+          <Link
+            to="/"
+            className="hover:text-accent transition-colors"
+            style={{ color: "var(--nav-text, var(--foreground))" }}
+          >
+            Home
+          </Link>
+          <Link
+            to="/products"
+            className="transition-colors font-medium"
+            style={{ color: "var(--nav-hover, var(--accent))" }}
+          >
+            Covers
+          </Link>
+          <Link
+            to="/"
+            hash="craft"
+            className="hover:text-accent transition-colors"
+            style={{ color: "var(--nav-text, var(--foreground))" }}
+          >
+            Craft
+          </Link>
+          <Link
+            to="/"
+            hash="contact"
+            className="hover:text-accent transition-colors"
+            style={{ color: "var(--nav-text, var(--foreground))" }}
+          >
+            Contact
+          </Link>
         </nav>
-        <Link to="/cart" className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] border-b border-foreground pb-0.5 hover:border-accent hover:text-accent transition-colors">
+        <Link
+          to="/cart"
+          className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] border-b pb-0.5 transition-colors"
+          style={{
+            borderColor: "var(--nav-text, var(--foreground))",
+            color: "var(--nav-text, var(--foreground))",
+          }}
+        >
           <ShoppingBag className="w-3.5 h-3.5" /> Cart
         </Link>
-
       </div>
     </motion.header>
   );
@@ -114,11 +184,28 @@ function ProductsHero() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [0, 60]);
   return (
-    <section ref={ref} className="pt-32 md:pt-40 pb-16 md:pb-24 grain relative overflow-hidden">
+    <section
+      ref={ref}
+      className="pt-32 md:pt-40 pb-16 md:pb-24 grain relative overflow-hidden transition-colors"
+      style={{
+        backgroundColor: "var(--catalog-bg, var(--background))",
+        color: "var(--foreground)",
+      }}
+    >
       <motion.div style={{ y }} className="max-w-[1400px] mx-auto px-6 md:px-10">
-        <Link to="/" className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-muted-foreground hover:text-foreground transition-colors mb-8">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-muted-foreground hover:text-foreground transition-colors mb-8"
+        >
           <ArrowLeft className="w-3.5 h-3.5" /> Back
         </Link>
+        {isDiwaliActive() && (
+          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#FFB800]/25 border border-[#FFD700]/50 text-[#FFD700] text-xs font-display tracking-widest uppercase mb-6 shadow-sm">
+            <DiyaIcon className="w-4 h-4" />
+            <span>शुभ दीपावली Special Editions</span>
+            <KajuKatliIcon className="w-4 h-4" />
+          </div>
+        )}
         <p className="text-xs uppercase tracking-[0.4em] text-muted-foreground mb-6">— Silver Phone Covers</p>
         <h1 className="font-display text-[13vw] md:text-[8vw] leading-[0.9] tracking-tight pb-4">
           {"Jewellery,".split("").map((c, i) => (
