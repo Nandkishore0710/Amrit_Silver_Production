@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useAdmin } from "@/lib/admin-context";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { DiyaIcon, KajuKatliIcon, LadooIcon, AnarIcon, SparklerIcon } from "@/components/DiwaliLayer";
 import {
   COMPONENT_SECTIONS,

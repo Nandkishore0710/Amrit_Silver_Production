@@ -240,3 +240,4 @@ export function getRecentDaysTrend(days = 14, data: AnalyticsData = loadAnalytic
 
   return result;
 }
+

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef, useState, useEffect } from "react";
-import { Mail, Phone } from "lucide-react";
+import { Mail, Phone, ArrowUpRight } from "lucide-react";
 import { isDiwaliActive } from "@/lib/festive-store";
 import { handleTrademarkSecretTrigger } from "@/lib/admin-auth";
 import { DiyaIcon, SparklerIcon } from "@/components/DiwaliLayer";
