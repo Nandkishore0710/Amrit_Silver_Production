@@ -113,13 +113,21 @@ function AdminProducts() {
   const [inlineCatInput, setInlineCatInput] = useState("");
   const [showInlineCat, setShowInlineCat] = useState(false);
 
-  // Filter & search
-  const filtered = products.filter((p) => {
+  // Filter & search (Defensive & Crash-Proof)
+  const safeProducts = Array.isArray(products)
+    ? products.filter((p): p is Product => Boolean(p && typeof p === "object"))
+    : [];
+
+  const filtered = safeProducts.filter((p) => {
+    const pName = (p.name || "").toLowerCase();
+    const pId = (p.id || "").toLowerCase();
+    const pDevice = (p.device || "").toLowerCase();
+    const q = (search || "").toLowerCase().trim();
     const matchSearch =
-      !search ||
-      p.name.toLowerCase().includes(search.toLowerCase()) ||
-      p.id.toLowerCase().includes(search.toLowerCase()) ||
-      p.device.toLowerCase().includes(search.toLowerCase());
+      !q ||
+      pName.includes(q) ||
+      pId.includes(q) ||
+      pDevice.includes(q);
     const matchCat = filterCat === "All" || p.category === filterCat;
     return matchSearch && matchCat;
   });

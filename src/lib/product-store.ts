@@ -54,16 +54,19 @@ function saveToIndexedDB(key: string, value: unknown): void {
 // ─── Categories ──────────────────────────────────────────────────────────────
 export function loadCategories(): string[] {
   if (typeof window === "undefined") return [...DEFAULT_CATEGORIES];
-  if (inMemoryCategoriesCache && inMemoryCategoriesCache.length > 0) {
+  if (inMemoryCategoriesCache && Array.isArray(inMemoryCategoriesCache) && inMemoryCategoriesCache.length > 0) {
     return inMemoryCategoriesCache;
   }
   try {
     const stored = localStorage.getItem(CATEGORIES_KEY);
     if (stored) {
       const parsed = JSON.parse(stored);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        inMemoryCategoriesCache = parsed;
-        return parsed;
+      if (Array.isArray(parsed)) {
+        const valid = parsed.filter((c): c is string => typeof c === "string" && c.trim().length > 0);
+        if (valid.length > 0) {
+          inMemoryCategoriesCache = valid;
+          return valid;
+        }
       }
     }
   } catch {}
@@ -110,7 +113,7 @@ export const ALL_CATEGORIES = DEFAULT_CATEGORIES;
 // ─── Products ────────────────────────────────────────────────────────────────
 export function loadProducts(fallback: Product[] = staticProducts): Product[] {
   if (typeof window === "undefined") return [...fallback];
-  if (inMemoryProductsCache && inMemoryProductsCache.length > 0) {
+  if (inMemoryProductsCache && Array.isArray(inMemoryProductsCache) && inMemoryProductsCache.length > 0) {
     return inMemoryProductsCache;
   }
   try {
@@ -123,26 +126,48 @@ export function loadProducts(fallback: Product[] = staticProducts): Product[] {
     }
     const stored = localStorage.getItem(PRODUCTS_KEY);
     if (stored) {
-      const parsed = JSON.parse(stored) as Product[];
-      let updated = false;
-      const merged = parsed.map((p) => {
-        const fallbackMatch = fallback.find((f) => f.id === p.id);
-        if (!p.originalPrice || !p.originalPrice.trim()) {
-          updated = true;
-          return {
-            ...p,
-            originalPrice: fallbackMatch?.originalPrice || "₹7,999",
-          };
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed)) {
+        // Filter out any corrupted, non-object, or null records
+        const validProducts = parsed.filter(
+          (p): p is Product =>
+            Boolean(p && typeof p === "object" && typeof p.id === "string" && typeof p.name === "string")
+        );
+
+        if (validProducts.length > 0) {
+          let updated = false;
+          const merged = validProducts.map((p) => {
+            const fallbackMatch = fallback.find((f) => f && f.id === p.id);
+            const originalPriceStr = typeof p.originalPrice === "string" ? p.originalPrice.trim() : "";
+            if (!originalPriceStr) {
+              updated = true;
+              return {
+                ...p,
+                category: p.category || "Deities",
+                device: p.device || "iPhone 16 Pro Max",
+                img: p.img || (Array.isArray(p.images) ? p.images[0] : "") || "",
+                images: Array.isArray(p.images) && p.images.length > 0 ? p.images : [p.img || ""].filter(Boolean),
+                originalPrice: fallbackMatch?.originalPrice || "₹7,999",
+              };
+            }
+            return {
+              ...p,
+              category: p.category || "Deities",
+              device: p.device || "iPhone 16 Pro Max",
+              img: p.img || (Array.isArray(p.images) ? p.images[0] : "") || "",
+              images: Array.isArray(p.images) && p.images.length > 0 ? p.images : [p.img || ""].filter(Boolean),
+            };
+          });
+
+          if (updated) {
+            try {
+              localStorage.setItem(PRODUCTS_KEY, JSON.stringify(merged));
+            } catch {}
+          }
+          inMemoryProductsCache = merged;
+          return merged;
         }
-        return p;
-      });
-      if (updated) {
-        try {
-          localStorage.setItem(PRODUCTS_KEY, JSON.stringify(merged));
-        } catch {}
       }
-      inMemoryProductsCache = merged;
-      return merged;
     }
   } catch (err) {
     console.warn("Failed reading products from localStorage; falling back to memory/defaults", err);
@@ -157,37 +182,42 @@ export function getLiveProducts(): Product[] {
 
 export function getLiveProductById(id: string): Product | undefined {
   const all = getLiveProducts();
-  return all.find((p) => p.id === id);
+  return (all || []).find((p) => p && p.id === id);
 }
 
 export function saveProducts(products: Product[]): void {
   if (typeof window === "undefined") return;
-  inMemoryProductsCache = products;
+  const safeProducts = Array.isArray(products)
+    ? products.filter((p): p is Product => Boolean(p && typeof p === "object" && typeof p.id === "string"))
+    : [];
+  inMemoryProductsCache = safeProducts;
   try {
-    localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
+    localStorage.setItem(PRODUCTS_KEY, JSON.stringify(safeProducts));
   } catch (err) {
     console.warn("Storage quota limit reached when saving products; backing up to IndexedDB.", err);
-    saveToIndexedDB("products", products);
+    saveToIndexedDB("products", safeProducts);
   }
 
   // Cross-device sync to /api/config
   fetch("/api/config", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ products }),
+    body: JSON.stringify({ products: safeProducts }),
   }).catch(() => {});
 
-  window.dispatchEvent(new CustomEvent("amrit-products-change", { detail: products }));
+  window.dispatchEvent(new CustomEvent("amrit-products-change", { detail: safeProducts }));
 }
 
 export function addProduct(products: Product[], product: Product): Product[] {
-  const updated = [...products, product];
+  const safeList = Array.isArray(products) ? products.filter((p) => p && typeof p === "object") : [];
+  const updated = [...safeList, product];
   saveProducts(updated);
   return updated;
 }
 
 export function updateProduct(products: Product[], productId: string, updates: Partial<Product>): Product[] {
-  const updated = products.map((p) =>
+  const safeList = Array.isArray(products) ? products.filter((p) => p && typeof p === "object") : [];
+  const updated = safeList.map((p) =>
     p.id === productId ? { ...p, ...updates } : p
   );
   saveProducts(updated);
@@ -195,21 +225,26 @@ export function updateProduct(products: Product[], productId: string, updates: P
 }
 
 export function deleteProduct(products: Product[], productId: string): Product[] {
-  const updated = products.filter((p) => p.id !== productId);
+  const safeList = Array.isArray(products) ? products.filter((p) => p && typeof p === "object") : [];
+  const updated = safeList.filter((p) => p.id !== productId);
   saveProducts(updated);
   return updated;
 }
 
 export function resetProducts(): void {
   if (typeof window === "undefined") return;
+  inMemoryProductsCache = null;
   localStorage.removeItem(PRODUCTS_KEY);
   localStorage.removeItem(INIT_FLAG_KEY);
   localStorage.removeItem(CATEGORIES_KEY);
 }
 
 export function generateProductId(products: Product[]): string {
-  const maxNum = products.reduce((max, p) => {
-    const match = p.id.match(/AS-(\d+)/);
+  const safeList = Array.isArray(products)
+    ? products.filter((p) => p && typeof p === "object" && typeof p.id === "string")
+    : [];
+  const maxNum = safeList.reduce((max, p) => {
+    const match = (p.id || "").match(/AS-(\d+)/);
     return match ? Math.max(max, parseInt(match[1], 10)) : max;
   }, 0);
   return `AS-${String(maxNum + 1).padStart(2, "0")}`;

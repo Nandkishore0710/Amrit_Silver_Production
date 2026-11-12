@@ -33,12 +33,13 @@ export function getSecretVaultToken(): string {
 
 export function isValidVaultToken(candidate: string | undefined): boolean {
   if (!candidate || typeof candidate !== "string") return false;
+  const cleaned = candidate.trim().replace(/\/+$/, "");
   const actual = getSecretVaultToken();
-  if (candidate.length !== actual.length) return false;
+  if (cleaned.length !== actual.length) return false;
   // Constant-time character comparison to prevent timing leak side channels
   let diff = 0;
   for (let i = 0; i < actual.length; i++) {
-    diff |= candidate.charCodeAt(i) ^ actual.charCodeAt(i);
+    diff |= cleaned.charCodeAt(i) ^ actual.charCodeAt(i);
   }
   return diff === 0;
 }

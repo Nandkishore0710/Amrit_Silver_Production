@@ -145,3 +145,4 @@ export async function compressBase64IfNeeded(
     img.src = dataUrl;
   });
 }
+

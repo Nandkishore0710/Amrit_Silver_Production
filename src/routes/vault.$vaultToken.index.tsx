@@ -50,10 +50,31 @@ function AdminDashboard() {
     };
   }, []);
 
-  const summary = getAnalyticsSummary(analyticsData);
-  const selectedDayMetrics: DayMetrics = getMetricsForDate(selectedDate, analyticsData);
-  const trendDays = getRecentDaysTrend(14, analyticsData);
-  const maxDayVisitors = Math.max(...trendDays.map((d) => d.visitors), 1);
+  const summary = getAnalyticsSummary(analyticsData) || {
+    liveNow: 1,
+    totalVisitors: 0,
+    totalPageViews: 0,
+    weekVisitors: 0,
+    monthVisitors: 0,
+    todayVisitors: 0,
+    todayPageViews: 0,
+    todayEnquiries: 0,
+    todayStats: { date: formatDateKey(), visitors: 0, pageViews: 0, enquiries: 0, topCategory: "None", categoryViews: {} },
+  };
+  const selectedDayMetrics: DayMetrics = getMetricsForDate(selectedDate, analyticsData) || {
+    date: selectedDate,
+    visitors: 0,
+    pageViews: 0,
+    enquiries: 0,
+    topCategory: "None",
+    categoryViews: {},
+  };
+  const rawTrendDays = getRecentDaysTrend(14, analyticsData);
+  const trendDays = Array.isArray(rawTrendDays) ? rawTrendDays : [];
+  const maxDayVisitors = Math.max(
+    ...trendDays.map((d) => (d && typeof d.visitors === "number" ? d.visitors : 0)),
+    1
+  );
 
   // Quick date presets
   const applyPreset = (preset: "today" | "yesterday" | "week" | "month") => {
@@ -71,36 +92,45 @@ function AdminDashboard() {
     }
   };
 
+  const safeProducts = Array.isArray(products)
+    ? products.filter((p) => p && typeof p === "object")
+    : [];
+  const safeCategories = Array.isArray(categories)
+    ? categories.filter((c) => typeof c === "string" && c.trim().length > 0)
+    : [];
+  const safePremadeThemes = Array.isArray(premadeThemes) ? premadeThemes : [];
+  const safeCustomThemes = Array.isArray(customThemes) ? customThemes : [];
+
   const catalogStats = [
     {
       label: "Total Products",
-      value: products.length,
+      value: safeProducts.length,
       icon: Package,
       color: "text-gold",
     },
     {
       label: "Categories",
-      value: categories.length,
+      value: safeCategories.length,
       icon: Layers,
       color: "text-silver",
     },
     {
       label: "Premade Themes",
-      value: premadeThemes.length,
+      value: safePremadeThemes.length,
       icon: Palette,
       color: "text-gold-soft",
     },
     {
       label: "Custom Themes",
-      value: customThemes.length,
+      value: safeCustomThemes.length,
       icon: TrendingUp,
       color: "text-ivory",
     },
   ];
 
-  const categoryCounts = categories.map((cat) => ({
+  const categoryCounts = safeCategories.map((cat) => ({
     name: cat,
-    count: products.filter((p) => p.category === cat).length,
+    count: safeProducts.filter((p) => p && p.category === cat).length,
   }));
 
   return (
@@ -280,7 +310,7 @@ function AdminDashboard() {
               <Users size={14} className="text-accent" />
             </div>
             <p className="font-display text-2xl font-bold text-accent">
-              {selectedDayMetrics.visitors}
+              {selectedDayMetrics?.visitors ?? 0}
             </p>
             <span className="text-[10px] text-muted-foreground">Unique for {selectedDate}</span>
           </div>
@@ -291,7 +321,7 @@ function AdminDashboard() {
               <Eye size={14} className="text-foreground" />
             </div>
             <p className="font-display text-2xl font-bold text-foreground">
-              {selectedDayMetrics.pageViews}
+              {selectedDayMetrics?.pageViews ?? 0}
             </p>
             <span className="text-[10px] text-muted-foreground">Impressions on {selectedDate}</span>
           </div>
@@ -302,7 +332,7 @@ function AdminDashboard() {
               <MessageCircle size={14} className="text-emerald-400" />
             </div>
             <p className="font-display text-2xl font-bold text-emerald-400">
-              {selectedDayMetrics.enquiries}
+              {selectedDayMetrics?.enquiries ?? 0}
             </p>
             <span className="text-[10px] text-muted-foreground">WhatsApp leads initiated</span>
           </div>
@@ -317,21 +347,24 @@ function AdminDashboard() {
 
           <div className="h-32 flex items-end gap-2 pt-4 px-2 bg-background/40 rounded-xl border border-border/40">
             {trendDays.map((d) => {
-              const heightPct = Math.max(12, Math.round((d.visitors / maxDayVisitors) * 100));
-              const isSelected = d.date === selectedDate;
+              const visitors = d?.visitors ?? 0;
+              const heightPct = Math.max(12, Math.round((visitors / maxDayVisitors) * 100));
+              const isSelected = d?.date === selectedDate;
 
               return (
                 <div
-                  key={d.date}
+                  key={d?.date || Math.random().toString()}
                   onClick={() => {
-                    setSelectedDate(d.date);
-                    setDateRangeFilter("custom");
+                    if (d?.date) {
+                      setSelectedDate(d.date);
+                      setDateRangeFilter("custom");
+                    }
                   }}
                   className="flex-1 flex flex-col items-center h-full justify-end cursor-pointer group"
-                  title={`${d.date}: ${d.visitors} visitors, ${d.pageViews} views`}
+                  title={`${d?.date || ""}: ${visitors} visitors, ${d?.pageViews ?? 0} views`}
                 >
                   <div className="text-[9px] text-muted-foreground/60 mb-1 font-mono opacity-0 group-hover:opacity-100 transition-opacity">
-                    {d.visitors}
+                    {visitors}
                   </div>
                   <div
                     className={`w-full rounded-t transition-all ${
@@ -342,7 +375,7 @@ function AdminDashboard() {
                     style={{ height: `${heightPct}%` }}
                   />
                   <span className={`text-[9px] mt-1.5 font-mono truncate ${isSelected ? "text-accent font-bold" : "text-muted-foreground/60"}`}>
-                    {d.date.slice(8)}
+                    {d?.date ? d.date.slice(8) : ""}
                   </span>
                 </div>
               );

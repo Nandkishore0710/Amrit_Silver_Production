@@ -29,7 +29,59 @@ import {
 
 export const Route = createFileRoute("/vault/$vaultToken")({
   component: VaultLayoutRoute,
+  errorComponent: VaultErrorFallback,
 });
+
+function VaultErrorFallback({ error, reset }: { error: Error; reset: () => void }) {
+  const handleAutoRepair = () => {
+    try {
+      localStorage.removeItem("amrit-admin-products");
+      localStorage.removeItem("amrit-admin-products-initialized");
+      localStorage.removeItem("amrit_real_analytics_v2");
+      localStorage.removeItem("amrit_live_heartbeats_v2");
+      localStorage.removeItem("amrit-admin-categories");
+    } catch {}
+    reset();
+    window.location.reload();
+  };
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-center">
+      <div className="w-full max-w-md bg-card/90 backdrop-blur-md border border-border/80 rounded-2xl p-8 shadow-2xl space-y-5">
+        <div className="inline-flex p-3 rounded-full bg-accent/10 border border-accent/20 text-accent mx-auto">
+          <ShieldAlert size={32} />
+        </div>
+        <div>
+          <h2 className="font-display text-2xl text-foreground">Atelier Vault Self-Healing Intercept</h2>
+          <p className="text-muted-foreground text-xs leading-relaxed max-w-xs mx-auto mt-2">
+            The vault caught a state synchronization error. Click below to auto-repair cached browser data and restore the vault controls.
+          </p>
+        </div>
+
+        {error?.message && (
+          <div className="p-3 rounded-lg bg-background border border-border/60 text-[11px] font-mono text-muted-foreground text-left overflow-auto max-h-24">
+            {error.message}
+          </div>
+        )}
+
+        <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
+          <button
+            onClick={handleAutoRepair}
+            className="px-5 py-2.5 rounded-lg bg-accent text-accent-foreground text-xs uppercase tracking-[0.2em] font-semibold hover:bg-accent/90 transition-all shadow-md"
+          >
+            Auto-Repair & Restore
+          </button>
+          <a
+            href="/"
+            className="px-5 py-2.5 rounded-lg border border-border text-xs uppercase tracking-[0.2em] text-foreground hover:bg-secondary/50 transition-all"
+          >
+            Return to Atelier
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function VaultLayoutRoute() {
   const { vaultToken } = Route.useParams();

@@ -53,11 +53,17 @@ export function loadAnalytics(): AnalyticsData {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed.allTimeVisitors === "number") {
-        return parsed;
+      if (parsed && typeof parsed === "object") {
+        return {
+          allTimeVisitors: typeof parsed.allTimeVisitors === "number" ? parsed.allTimeVisitors : 0,
+          allTimePageViews: typeof parsed.allTimePageViews === "number" ? parsed.allTimePageViews : 0,
+          history: parsed.history && typeof parsed.history === "object" ? parsed.history : {},
+        };
       }
     }
-  } catch {}
+  } catch (err) {
+    console.warn("Corrupted analytics in localStorage, resetting to clean data", err);
+  }
 
   const initial = createEmptyData();
   saveAnalytics(initial);
@@ -205,6 +211,9 @@ export function recordPageView(path: string, category?: string): void {
   updateHeartbeat();
 
   const data = loadAnalytics();
+  if (!data.history || typeof data.history !== "object") {
+    data.history = {};
+  }
   const todayKey = formatDateKey();
 
   if (!data.history[todayKey]) {
@@ -219,8 +228,11 @@ export function recordPageView(path: string, category?: string): void {
   }
 
   const today = data.history[todayKey];
-  today.pageViews += 1;
-  data.allTimePageViews += 1;
+  if (!today.categoryViews || typeof today.categoryViews !== "object") {
+    today.categoryViews = {};
+  }
+  today.pageViews = (today.pageViews || 0) + 1;
+  data.allTimePageViews = (data.allTimePageViews || 0) + 1;
 
   if (category) {
     today.categoryViews[category] = (today.categoryViews[category] || 0) + 1;
@@ -240,8 +252,8 @@ export function recordPageView(path: string, category?: string): void {
   const todayFlag = TODAY_VISITOR_FLAG + todayKey;
   if (!sessionStorage.getItem(todayFlag)) {
     sessionStorage.setItem(todayFlag, "true");
-    today.visitors += 1;
-    data.allTimeVisitors += 1;
+    today.visitors = (today.visitors || 0) + 1;
+    data.allTimeVisitors = (data.allTimeVisitors || 0) + 1;
   }
 
   saveAnalytics(data);
@@ -266,6 +278,9 @@ export function recordPageView(path: string, category?: string): void {
 export function recordCustomerEnquiry(): void {
   if (typeof window === "undefined") return;
   const data = loadAnalytics();
+  if (!data.history || typeof data.history !== "object") {
+    data.history = {};
+  }
   const todayKey = formatDateKey();
 
   if (!data.history[todayKey]) {
@@ -278,7 +293,7 @@ export function recordCustomerEnquiry(): void {
       categoryViews: {},
     };
   } else {
-    data.history[todayKey].enquiries += 1;
+    data.history[todayKey].enquiries = (data.history[todayKey].enquiries || 0) + 1;
   }
 
   saveAnalytics(data);
@@ -293,8 +308,18 @@ export function recordCustomerEnquiry(): void {
 
 // ─── 3. Real Analytics Summary Calculations ──────────────────────────────────
 export function getAnalyticsSummary(data: AnalyticsData = loadAnalytics()) {
+  const safeData: AnalyticsData =
+    data && typeof data === "object"
+      ? {
+          allTimeVisitors: typeof data.allTimeVisitors === "number" ? data.allTimeVisitors : 0,
+          allTimePageViews: typeof data.allTimePageViews === "number" ? data.allTimePageViews : 0,
+          history: data.history && typeof data.history === "object" ? data.history : {},
+        }
+      : createEmptyData();
+
+  const history = safeData.history;
   const todayKey = formatDateKey();
-  const todayStats = data.history[todayKey] || {
+  const todayStats = history[todayKey] || {
     date: todayKey,
     visitors: 0,
     pageViews: 0,
@@ -309,8 +334,8 @@ export function getAnalyticsSummary(data: AnalyticsData = loadAnalytics()) {
   for (let i = 0; i < 7; i++) {
     const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
     const k = formatDateKey(d);
-    if (data.history[k]) {
-      weekVisitors += data.history[k].visitors;
+    if (history[k] && typeof history[k].visitors === "number") {
+      weekVisitors += history[k].visitors;
     }
   }
 
@@ -319,8 +344,8 @@ export function getAnalyticsSummary(data: AnalyticsData = loadAnalytics()) {
   for (let i = 0; i < 30; i++) {
     const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
     const k = formatDateKey(d);
-    if (data.history[k]) {
-      monthVisitors += data.history[k].visitors;
+    if (history[k] && typeof history[k].visitors === "number") {
+      monthVisitors += history[k].visitors;
     }
   }
 
@@ -328,15 +353,15 @@ export function getAnalyticsSummary(data: AnalyticsData = loadAnalytics()) {
 
   // A site can never have fewer total, week, or month visitors than the number of active users browsing right now!
   const effectiveTodayVisitors = Math.max(
-    todayStats.visitors,
-    serverReportedTodayVisitors,
+    todayStats.visitors || 0,
+    serverReportedTodayVisitors || 0,
     liveNow
   );
 
   const effectiveTotalVisitors = Math.max(
-    data.allTimeVisitors,
+    safeData.allTimeVisitors || 0,
     effectiveTodayVisitors,
-    serverReportedTotalVisitors,
+    serverReportedTotalVisitors || 0,
     liveNow
   );
 
@@ -344,41 +369,46 @@ export function getAnalyticsSummary(data: AnalyticsData = loadAnalytics()) {
   const effectiveMonthVisitors = Math.max(monthVisitors, effectiveTodayVisitors, liveNow);
 
   // Sync back to local store if server/live presence has higher authentic counts
-  if (todayStats.visitors < effectiveTodayVisitors || data.allTimeVisitors < effectiveTotalVisitors) {
-    if (!data.history[todayKey]) {
-      data.history[todayKey] = {
+  if ((todayStats.visitors || 0) < effectiveTodayVisitors || (safeData.allTimeVisitors || 0) < effectiveTotalVisitors) {
+    if (!history[todayKey]) {
+      history[todayKey] = {
         date: todayKey,
         visitors: effectiveTodayVisitors,
-        pageViews: Math.max(todayStats.pageViews, liveNow),
-        enquiries: todayStats.enquiries,
+        pageViews: Math.max(todayStats.pageViews || 0, liveNow),
+        enquiries: todayStats.enquiries || 0,
         topCategory: todayStats.topCategory || "General",
         categoryViews: todayStats.categoryViews || {},
       };
     } else {
-      data.history[todayKey].visitors = effectiveTodayVisitors;
+      history[todayKey].visitors = effectiveTodayVisitors;
     }
-    data.allTimeVisitors = effectiveTotalVisitors;
+    safeData.allTimeVisitors = effectiveTotalVisitors;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(safeData));
     } catch {}
   }
 
   return {
     liveNow,
     totalVisitors: effectiveTotalVisitors,
-    totalPageViews: Math.max(data.allTimePageViews, todayStats.pageViews),
+    totalPageViews: Math.max(safeData.allTimePageViews || 0, todayStats.pageViews || 0),
     weekVisitors: effectiveWeekVisitors,
     monthVisitors: effectiveMonthVisitors,
     todayVisitors: effectiveTodayVisitors,
-    todayPageViews: todayStats.pageViews,
-    todayEnquiries: todayStats.enquiries,
+    todayPageViews: todayStats.pageViews || 0,
+    todayEnquiries: todayStats.enquiries || 0,
     todayStats,
   };
 }
 
 export function getMetricsForDate(dateStr: string, data: AnalyticsData = loadAnalytics()): DayMetrics {
   const isToday = dateStr === formatDateKey();
-  const raw = data.history[dateStr] || {
+  const history =
+    data && typeof data === "object" && data.history && typeof data.history === "object"
+      ? data.history
+      : {};
+
+  const raw = history[dateStr] || {
     date: dateStr,
     visitors: 0,
     pageViews: 0,
@@ -389,7 +419,7 @@ export function getMetricsForDate(dateStr: string, data: AnalyticsData = loadAna
 
   if (isToday) {
     const liveNow = getLiveUsersCount();
-    const effectiveVisitors = Math.max(raw.visitors, serverReportedTodayVisitors, liveNow);
+    const effectiveVisitors = Math.max(raw.visitors || 0, serverReportedTodayVisitors || 0, liveNow);
     return {
       ...raw,
       visitors: effectiveVisitors,
