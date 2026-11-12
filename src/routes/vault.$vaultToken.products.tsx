@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useAdmin } from "@/lib/admin-context";
 import { useState } from "react";
 import type { Product, Category } from "@/data/products";
+import { toast } from "sonner";
+import { compressImageFile, compressBase64IfNeeded } from "@/lib/image-compress";
 import {
   Plus,
   Pencil,
@@ -17,6 +19,7 @@ import {
   FolderPlus,
   Tag,
   Package,
+  Loader2,
 } from "lucide-react";
 
 export const Route = createFileRoute("/vault/$vaultToken/products")({
@@ -101,6 +104,8 @@ function AdminProducts() {
   const [form, setForm] = useState<ProductForm>(emptyForm);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [resetConfirm, setResetConfirm] = useState(false);
+  const [uploadingSlot, setUploadingSlot] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Category Management Modal state
   const [catModalOpen, setCatModalOpen] = useState(false);
@@ -156,85 +161,122 @@ function AdminProducts() {
     setModalMode("edit");
   };
 
-  // Save Product
-  const handleSave = () => {
-    const rawImages = [
-      form.frontImage.trim(),
-      form.leftImage.trim(),
-      form.rightImage.trim(),
-      form.topImage.trim(),
-    ];
-    // Keep canonical order: 1st Front, 2nd Left, 3rd Right, 4th Top
-    const images = rawImages.filter(Boolean);
-    const coverImage = form.frontImage.trim() || images[0] || "";
-
-    const productCategory = form.category.trim() || categories[0] || "Deities";
-
-    // If new category was used, make sure it's in the store
-    if (productCategory && !categories.includes(productCategory)) {
-      addCategory(productCategory);
+  // Save Product (Quota-Safe & Bulletproof)
+  const handleSave = async () => {
+    if (!form.name.trim()) {
+      toast.error("Please enter a product name");
+      return;
     }
 
-    if (modalMode === "add") {
-      addProduct({
-        name: form.name,
-        device: form.device,
-        category: productCategory as Category,
-        price: form.price,
-        originalPrice: form.originalPrice?.trim() || undefined,
-        img: coverImage,
-        images: images.length > 0 ? images : [coverImage],
-        blurb: form.blurb,
-      });
-    } else if (modalMode === "edit" && editingId) {
-      updateProduct(editingId, {
-        name: form.name,
-        device: form.device,
-        category: productCategory as Category,
-        price: form.price,
-        originalPrice: form.originalPrice?.trim() || undefined,
-        img: coverImage,
-        images: images.length > 0 ? images : [coverImage],
-        blurb: form.blurb,
-      });
+    setIsSaving(true);
+    try {
+      // 1. Resolve Category
+      let productCategory = form.category.trim();
+      if (showInlineCat && inlineCatInput.trim()) {
+        productCategory = inlineCatInput.trim();
+      }
+      if (!productCategory) {
+        productCategory = categories[0] || "Deities";
+      }
+
+      // Ensure category is registered in store
+      if (!categories.includes(productCategory)) {
+        addCategory(productCategory);
+      }
+
+      // 2. Safely compress any large pasted base64 data URIs
+      const [frontComp, leftComp, rightComp, topComp] = await Promise.all([
+        compressBase64IfNeeded(form.frontImage.trim()),
+        compressBase64IfNeeded(form.leftImage.trim()),
+        compressBase64IfNeeded(form.rightImage.trim()),
+        compressBase64IfNeeded(form.topImage.trim()),
+      ]);
+
+      const rawImages = [frontComp, leftComp, rightComp, topComp];
+      const images = rawImages.filter(Boolean);
+      const coverImage = frontComp || images[0] || "";
+
+      if (images.length === 0) {
+        toast.error("Please provide at least a Front View image");
+        setIsSaving(false);
+        return;
+      }
+
+      if (modalMode === "add") {
+        addProduct({
+          name: form.name.trim(),
+          device: form.device,
+          category: productCategory as Category,
+          price: form.price.trim() || "₹5,999",
+          originalPrice: form.originalPrice?.trim() || undefined,
+          img: coverImage,
+          images: images.length > 0 ? images : [coverImage],
+          blurb: form.blurb.trim(),
+        });
+        toast.success(`"${form.name.trim()}" created successfully in "${productCategory}"!`);
+      } else if (modalMode === "edit" && editingId) {
+        updateProduct(editingId, {
+          name: form.name.trim(),
+          device: form.device,
+          category: productCategory as Category,
+          price: form.price.trim() || "₹5,999",
+          originalPrice: form.originalPrice?.trim() || undefined,
+          img: coverImage,
+          images: images.length > 0 ? images : [coverImage],
+          blurb: form.blurb.trim(),
+        });
+        toast.success(`"${form.name.trim()}" updated successfully!`);
+      }
+      setModalMode("closed");
+    } catch (err: unknown) {
+      console.error("Save Product Error:", err);
+      const errorMsg = err instanceof Error ? err.message : "Failed to save product";
+      toast.error(`Error saving product: ${errorMsg}`);
+    } finally {
+      setIsSaving(false);
     }
-    setModalMode("closed");
   };
 
   // Delete Product
   const confirmDelete = (id: string) => {
     deleteProduct(id);
     setDeleteConfirm(null);
+    toast.success("Product deleted");
   };
 
   // Reset all
   const confirmReset = () => {
     resetAllProducts();
     setResetConfirm(false);
+    toast.success("Catalog reset to factory default");
   };
 
-  // Single Slot File upload handler
-  const handleSingleSlotUpload = (
+  // Single Slot File upload handler with auto-compression (<100KB)
+  const handleSingleSlotUpload = async (
     key: "frontImage" | "leftImage" | "rightImage" | "topImage",
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const dataUrl = event.target?.result as string;
-      if (dataUrl) {
-        setForm((prev) => ({ ...prev, [key]: dataUrl }));
-      }
-    };
-    reader.readAsDataURL(file);
-    e.target.value = "";
+    setUploadingSlot(key);
+    try {
+      const optimizedDataUrl = await compressImageFile(file, 1200, 0.82);
+      setForm((prev) => ({ ...prev, [key]: optimizedDataUrl }));
+      toast.success(`${IMAGE_SLOTS.find(s => s.key === key)?.shortName || "Angle"} optimized & attached`);
+    } catch (err) {
+      console.error("Image upload error:", err);
+      toast.error("Failed to process image");
+    } finally {
+      setUploadingSlot(null);
+      e.target.value = "";
+    }
   };
 
-  // Batch upload 4 angles at once (auto-assigns: 1st Front, 2nd Left, 3rd Right, 4th Top)
-  const handleBatchUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Batch upload 4 angles at once with auto-compression (auto-assigns: 1st Front, 2nd Left, 3rd Right, 4th Top)
+  const handleBatchUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
+    setUploadingSlot("batch");
     const fileArray = Array.from(files).slice(0, 4);
     const keys: Array<"frontImage" | "leftImage" | "rightImage" | "topImage"> = [
       "frontImage",
@@ -243,19 +285,28 @@ function AdminProducts() {
       "topImage",
     ];
 
-    fileArray.forEach((file, index) => {
-      const targetKey = keys[index];
-      if (!targetKey) return;
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const dataUrl = event.target?.result as string;
-        if (dataUrl) {
-          setForm((prev) => ({ ...prev, [targetKey]: dataUrl }));
-        }
-      };
-      reader.readAsDataURL(file);
-    });
-    e.target.value = "";
+    try {
+      const results = await Promise.all(
+        fileArray.map((file) => compressImageFile(file, 1200, 0.82))
+      );
+
+      setForm((prev) => {
+        const next = { ...prev };
+        results.forEach((dataUrl, idx) => {
+          const k = keys[idx];
+          if (k) next[k] = dataUrl;
+        });
+        return next;
+      });
+
+      toast.success(`Assigned & compressed ${results.length} angle(s)`);
+    } catch (err) {
+      console.error("Batch upload error:", err);
+      toast.error("Failed to process batch photos");
+    } finally {
+      setUploadingSlot(null);
+      e.target.value = "";
+    }
   };
 
   // Add Category from modal
@@ -264,6 +315,7 @@ function AdminProducts() {
     if (!trimmed) return;
     addCategory(trimmed);
     setNewCatInput("");
+    toast.success(`Category "${trimmed}" created`);
   };
 
   // Add Category inline from product modal
@@ -274,6 +326,7 @@ function AdminProducts() {
     setForm((prev) => ({ ...prev, category: trimmed }));
     setInlineCatInput("");
     setShowInlineCat(false);
+    toast.success(`Category "${trimmed}" added and selected`);
   };
 
   return (
@@ -597,7 +650,10 @@ function AdminProducts() {
                     <input
                       type="text"
                       value={inlineCatInput}
-                      onChange={(e) => setInlineCatInput(e.target.value)}
+                      onChange={(e) => {
+                        setInlineCatInput(e.target.value);
+                        setForm((f) => ({ ...f, category: e.target.value }));
+                      }}
                       onKeyDown={(e) => e.key === "Enter" && handleAddCategoryInline()}
                       placeholder="Type new category..."
                       className="flex-1 px-4 py-2.5 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring"
@@ -734,14 +790,24 @@ function AdminProducts() {
                   </div>
 
                   {/* Batch Upload All 4 Button */}
-                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-accent/40 bg-accent/10 hover:bg-accent/20 text-accent text-xs font-medium cursor-pointer transition-colors self-start sm:self-auto shrink-0 shadow-sm">
-                    <Upload size={13} />
-                    <span>Auto-Assign 4 Angles</span>
+                  <label className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-accent/40 bg-accent/10 hover:bg-accent/20 text-accent text-xs font-medium cursor-pointer transition-colors self-start sm:self-auto shrink-0 shadow-sm ${uploadingSlot === "batch" ? "opacity-60 pointer-events-none" : ""}`}>
+                    {uploadingSlot === "batch" ? (
+                      <>
+                        <Loader2 size={13} className="animate-spin" />
+                        <span>Optimizing 4 Angles...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Upload size={13} />
+                        <span>Auto-Assign 4 Angles</span>
+                      </>
+                    )}
                     <input
                       type="file"
                       accept="image/*"
                       multiple
                       onChange={handleBatchUpload}
+                      disabled={uploadingSlot !== null}
                       className="hidden"
                     />
                   </label>
@@ -751,6 +817,7 @@ function AdminProducts() {
                   {IMAGE_SLOTS.map((slot) => {
                     const currentVal = form[slot.key];
                     const hasImage = Boolean(currentVal && currentVal.trim());
+                    const isThisSlotUploading = uploadingSlot === slot.key || uploadingSlot === "batch";
 
                     return (
                       <div
@@ -777,7 +844,11 @@ function AdminProducts() {
                             </p>
                           </div>
 
-                          {hasImage ? (
+                          {isThisSlotUploading ? (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-mono text-accent shrink-0">
+                              <Loader2 size={10} className="animate-spin" /> Compressing...
+                            </span>
+                          ) : hasImage ? (
                             <span className="inline-flex items-center gap-1 text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
                               <Check size={10} /> Ready
                             </span>
@@ -793,7 +864,13 @@ function AdminProducts() {
                         </div>
 
                         {/* Slot Preview or Drop-zone */}
-                        {hasImage ? (
+                        {isThisSlotUploading ? (
+                          <div className="aspect-[4/3] rounded-lg border border-border/60 bg-background/60 flex flex-col items-center justify-center gap-2 text-center">
+                            <Loader2 size={24} className="animate-spin text-accent" />
+                            <span className="text-xs text-foreground font-medium">Optimizing Image...</span>
+                            <span className="text-[10px] text-muted-foreground">Resizing & compressing for zero lag</span>
+                          </div>
+                        ) : hasImage ? (
                           <div className="relative aspect-[4/3] rounded-lg border border-border/50 overflow-hidden bg-black/40 group flex items-center justify-center">
                             <img
                               src={currentVal}
@@ -836,7 +913,7 @@ function AdminProducts() {
                               Upload {slot.shortName}
                             </span>
                             <span className="text-[10px] text-muted-foreground/70">
-                              PNG, JPG or WebP
+                              PNG, JPG or WebP (Auto-Compressed)
                             </span>
                             <input
                               type="file"
@@ -869,17 +946,27 @@ function AdminProducts() {
             <div className="sticky bottom-0 bg-card border-t border-border/60 px-6 py-4 flex justify-end gap-3">
               <button
                 onClick={() => setModalMode("closed")}
-                className="px-4 py-2 rounded-lg text-sm border border-border/60 text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-colors"
+                disabled={isSaving}
+                className="px-4 py-2 rounded-lg text-sm border border-border/60 text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSave}
-                disabled={!form.name.trim()}
-                className="flex items-center gap-2 px-5 py-2 rounded-lg text-sm bg-accent text-accent-foreground font-medium hover:bg-accent/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={!form.name.trim() || isSaving || uploadingSlot !== null}
+                className="flex items-center gap-2 px-5 py-2 rounded-lg text-sm bg-accent text-accent-foreground font-medium hover:bg-accent/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
               >
-                <Save size={16} />
-                {modalMode === "add" ? "Add Product" : "Save Changes"}
+                {isSaving ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <Save size={16} />
+                    {modalMode === "add" ? "Add Product" : "Save Changes"}
+                  </>
+                )}
               </button>
             </div>
           </div>
